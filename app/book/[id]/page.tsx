@@ -133,7 +133,9 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
   const totalPrice = dest.price * seats;
 
   // Form Validations
-  const isStep1Valid = fullName.trim() !== "" && email.trim() !== "" && whatsapp.trim() !== "" && seats >= 1;
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const isWhatsAppValid = /^\+?[\d\s-]{8,20}$/.test(whatsapp.trim());
+  const isStep1Valid = fullName.trim().length >= 2 && isEmailValid && isWhatsAppValid && seats >= 1;
 
   const handleNextStep = () => {
     if (step === 1 && !isStep1Valid) return;
@@ -167,7 +169,10 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
       const data = await res.json();
 
       if (!res.ok) {
-        setSubmitError(data.error || "Booking failed. Please try again.");
+        const detailMessage = Array.isArray(data.details)
+          ? data.details.map((detail: { message: string }) => detail.message).join(" ")
+          : "";
+        setSubmitError(detailMessage || data.error || "Booking failed. Please try again.");
         return;
       }
 
@@ -219,10 +224,10 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
             </div>
 
             <div>
-              <span className="text-brand-teal font-sans font-bold text-xs uppercase tracking-widest animate-pulse">Booking Confirmed!</span>
-              <h2 className="font-display font-black text-2xl sm:text-4xl text-brand-dark mt-1">Pack your bags, buddy! 🎒</h2>
+              <span className="text-brand-teal font-sans font-bold text-xs uppercase tracking-widest">Demo booking recorded</span>
+              <h2 className="font-display font-black text-2xl sm:text-4xl text-brand-dark mt-1">Your sample booking is saved</h2>
               <p className="text-gray-500 font-sans text-sm mt-2 max-w-md mx-auto">
-                We've locked down your {seats} {seats === 1 ? "seat" : "seats"} for {dest.title}. A confirmation email has been sent, and we'll ping you on WhatsApp soon to add you to the crew group chat!
+                The demo saved {seats} {seats === 1 ? "place" : "places"} for {dest.title}. No payment was collected. Confirm the trip details with the operator before making travel plans.
               </p>
             </div>
 
@@ -234,7 +239,7 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
 
               {/* Header */}
               <div className="flex justify-between items-center pb-3 border-b border-dashed border-amber-200/80">
-                <span className="font-display font-black text-lg text-brand-dark tracking-tight">YoloTrips 🌴</span>
+                <span className="font-display font-black text-lg text-brand-dark tracking-tight">YoloTrips · Demo</span>
                 <span className="font-mono font-bold text-xs text-brand-orange px-2.5 py-0.5 rounded-full bg-brand-orange/10">
                   {bookingId}
                 </span>
@@ -267,7 +272,7 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
                   <span className="font-bold text-brand-dark text-sm">{seats} traveler(s)</span>
                 </div>
                 <div>
-                  <span className="text-gray-400 font-medium block">PAID TOTAL</span>
+                  <span className="text-gray-400 font-medium block">SAMPLE TOTAL · USD</span>
                   <span className="font-bold text-brand-orange text-sm sm:text-base font-display">${totalPrice}</span>
                 </div>
               </div>
@@ -275,10 +280,10 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
               {/* Ticket Footer / QR Code */}
               <div className="pt-3 border-t border-dashed border-amber-200/80 flex items-center justify-between gap-4">
                 <div className="text-left font-sans text-[10px] text-gray-500 max-w-[240px]">
-                  <p className="font-bold text-brand-dark flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-brand-teal shrink-0" /> Local Testing Verified
+                    <p className="font-bold text-brand-dark flex items-center gap-1">
+                    <ShieldCheck className="w-3.5 h-3.5 text-brand-teal shrink-0" /> Demo booking code
                   </p>
-                  <p className="mt-1 leading-snug">Present this ticket on meetup day. Keep dreaming, keep traveling!</p>
+                  <p className="mt-1 leading-snug">Not a travel ticket. Payment was not collected.</p>
                 </div>
                 <div className="w-16 h-16 bg-white border border-amber-200/60 rounded-xl p-1.5 flex items-center justify-center shrink-0">
                   <QrCode className="w-full h-full text-brand-dark" />
@@ -307,8 +312,8 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
                 </span>
                 <h3 className="font-display font-extrabold text-lg sm:text-xl text-brand-dark">
                   {step === 1 && "Traveler Details 📝"}
-                  {step === 2 && "Vibe Check ✨"}
-                  {step === 3 && "Review & Confirm Ticket 🎫"}
+                  {step === 2 && "Travel Preference"}
+                  {step === 3 && "Review Booking"}
                 </h3>
               </div>
 
@@ -362,8 +367,13 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
                     placeholder="e.g. alex.cooper@email.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    aria-invalid={email.length > 0 && !isEmailValid}
+                    aria-describedby={email.length > 0 && !isEmailValid ? "email-error" : undefined}
                     className="w-full px-4 py-3 bg-gray-50 border border-gray-100 hover:border-amber-200 focus:border-brand-orange rounded-2xl text-sm outline-none transition-all duration-200"
                   />
+                  {email.length > 0 && !isEmailValid && (
+                    <p id="email-error" className="text-xs text-red-600">Enter a valid email address, such as name@example.com.</p>
+                  )}
                 </div>
 
                 {/* WhatsApp */}
@@ -378,8 +388,13 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
                     placeholder="e.g. +1 555-0199 or +62 812..."
                     value={whatsapp}
                     onChange={(e) => setWhatsapp(e.target.value)}
+                    aria-invalid={whatsapp.length > 0 && !isWhatsAppValid}
+                    aria-describedby={whatsapp.length > 0 && !isWhatsAppValid ? "whatsapp-error" : undefined}
                     className="w-full px-4 py-3 bg-gray-50 border border-gray-100 hover:border-amber-200 focus:border-brand-orange rounded-2xl text-sm outline-none transition-all duration-200"
                   />
+                  {whatsapp.length > 0 && !isWhatsAppValid && (
+                    <p id="whatsapp-error" className="text-xs text-red-600">Use 8–20 digits, spaces, or dashes, with an optional leading +.</p>
+                  )}
                 </div>
 
                 {/* Number of Seats */}
@@ -414,11 +429,11 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
               </div>
             )}
 
-            {/* STEP 2: VIBE CHECK (VISUAL GRID SELECTION) */}
+            {/* STEP 2: TRAVEL PREFERENCE */}
             {step === 2 && (
               <div className="flex flex-col gap-4 animate-pop">
-                <p className="text-xs font-sans text-gray-500">
-                  Select the travel frequency that speaks to you. We'll group you with similar vibes in the meetup group!
+                <p className="max-w-2xl text-sm font-sans leading-relaxed text-gray-600">
+                  Choose a preference for the trip host. It is saved with your booking, but does not change the destination, itinerary, or price.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -459,7 +474,7 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
                 {/* Ticket Style Preview */}
                 <div className="w-full border border-amber-200 bg-brand-sand/50 rounded-3xl p-5 sm:p-6 flex flex-col gap-4 shadow-sm">
                   <h4 className="font-display font-bold text-sm uppercase text-gray-400 tracking-wider flex items-center gap-1.5">
-                    <Ticket className="w-4 h-4 text-brand-orange" /> Ticket Reservation Summary
+                    <Ticket className="w-4 h-4 text-brand-orange" /> Booking Summary
                   </h4>
 
                   <div className="flex items-center gap-4 py-2 border-b border-gray-100">
@@ -482,7 +497,7 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
                       </span>
                     </div>
                     <div>
-                      <span className="text-gray-400 font-medium block">YOUR VIBE</span>
+                      <span className="text-gray-400 font-medium block">TRAVEL PREFERENCE</span>
                       <span className="font-bold text-brand-teal text-sm flex items-center gap-1">
                         {vibeOptions.find((v) => v.name === selectedVibe)?.icon} {selectedVibe}
                       </span>
@@ -500,14 +515,14 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
                   <div className="mt-2 pt-4 border-t border-dashed border-amber-200 flex items-center justify-between">
                     <div>
                       <span className="font-sans text-xs font-medium text-gray-400">
-                        ${dest.price} × {seats} seats
+                        ${dest.price} USD × {seats} travelers
                       </span>
                       <span className="font-display font-black text-2xl text-brand-orange block">
                         ${totalPrice}
                       </span>
                     </div>
                     <span className="px-3 py-1 rounded-full bg-brand-orange/10 text-brand-orange font-sans font-bold text-xs uppercase tracking-wider">
-                      All Inclusive
+                      Sample total
                     </span>
                   </div>
                 </div>
@@ -549,7 +564,7 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
                   type="submit"
                   className="px-8 py-3.5 bg-brand-orange hover:bg-brand-orange-hover text-white font-sans font-black text-sm rounded-2xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg shadow-brand-orange/25 cursor-pointer flex items-center gap-2"
                 >
-                  <Sparkles className="w-4 h-4 animate-pulse" /> Confirm & Book Spot!
+                  <Sparkles className="w-4 h-4" /> Save Sample Booking
                 </button>
               )}
             </div>

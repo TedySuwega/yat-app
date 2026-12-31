@@ -87,11 +87,14 @@ export function initDbSchemaAndSeeds(db: Database.Database) {
       .get() as { count: number } | undefined;
 
     if (!adminCountRow || adminCountRow.count === 0) {
+      const initialAdminEmail = (process.env.ADMIN_INITIAL_EMAIL || "admin@yolotrips.com")
+        .trim()
+        .toLowerCase();
       const initialAdminPassword = process.env.ADMIN_INITIAL_PASSWORD || "admin123";
       const insertAdmin = db.prepare(`
         INSERT OR REPLACE INTO admin_users (email, password_hash) VALUES (?, ?)
       `);
-      insertAdmin.run("admin@yolotrips.com", hashPassword(initialAdminPassword));
+      insertAdmin.run(initialAdminEmail, hashPassword(initialAdminPassword));
     }
 
     // 4. Check and seed sample dummy bookings

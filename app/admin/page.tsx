@@ -346,7 +346,7 @@ export default function AdminPage() {
             ⚡ Admin Operations
           </h1>
           <p className="text-gray-500 font-sans text-sm">
-            Manage registrations, automated WhatsApp pings (Fonnte), and media uploads (Sharp).
+            Review sample bookings, update their status, and manage trip images. WhatsApp pings use mock mode until Fonnte is configured.
           </p>
         </div>
 
@@ -407,7 +407,7 @@ export default function AdminPage() {
                 <Ticket className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-[10px] font-sans font-bold text-gray-400 uppercase block">bookings</span>
+                <span className="text-[10px] font-sans font-bold text-gray-400 uppercase block">sample bookings</span>
                 <span className="text-2xl font-display font-black text-brand-dark">{stats.totalBookings}</span>
               </div>
             </div>
@@ -417,7 +417,7 @@ export default function AdminPage() {
                 <DollarSign className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-[10px] font-sans font-bold text-gray-400 uppercase block">total revenue</span>
+                <span className="text-[10px] font-sans font-bold text-gray-400 uppercase block">sample booking value · USD</span>
                 <span className="text-2xl font-display font-black text-brand-dark">${stats.totalRevenue}</span>
               </div>
             </div>
@@ -427,7 +427,7 @@ export default function AdminPage() {
                 <Users className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-[10px] font-sans font-bold text-gray-400 uppercase block">seats sold</span>
+                <span className="text-[10px] font-sans font-bold text-gray-400 uppercase block">sample places</span>
                 <span className="text-2xl font-display font-black text-brand-dark">{stats.totalSeats}</span>
               </div>
             </div>
@@ -437,7 +437,7 @@ export default function AdminPage() {
                 ✨
               </div>
               <div>
-                <span className="text-[10px] font-sans font-bold text-gray-400 uppercase block">top travel vibe</span>
+                <span className="text-[10px] font-sans font-bold text-gray-400 uppercase block">top travel preference</span>
                 <span className="text-lg font-display font-black text-brand-dark truncate max-w-[160px] block">
                   {stats.topVibe}
                 </span>

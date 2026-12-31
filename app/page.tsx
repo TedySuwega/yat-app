@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Search, Compass, MapPin, Star, Calendar, Users, ArrowRight, Sparkles } from "lucide-react";
+import { Search, Compass, MapPin, Star, Calendar, Users, ArrowRight } from "lucide-react";
 import { destinations as fallbackDestinations, type Destination } from "./data/destinations";
 
 export default function HomePage() {
@@ -64,7 +64,7 @@ export default function HomePage() {
         });
       });
     });
-    // Sort by start date placeholder (could sort chronologically)
+    list.sort((a, b) => new Date(`${a.startDate} ${a.year}`).getTime() - new Date(`${b.startDate} ${b.year}`).getTime());
     return list;
   }, [filteredDestinations]);
 
@@ -78,38 +78,21 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col gap-16 md:gap-24 pb-16">
-      {/* 1. Hero Section */}
       <section className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-amber-100 via-amber-50 to-teal-50 border border-amber-200/40 p-8 sm:p-12 md:p-16 lg:p-20 text-center">
-        {/* Floating stickers for aesthetic Gen Z feel */}
-        <div className="absolute top-8 left-8 bg-brand-orange/10 border border-brand-orange/20 text-brand-orange font-bold text-xs px-3 py-1.5 rounded-full rotate-[-6deg] hidden md:flex items-center gap-1 shadow-sm select-none">
-          🍹 Cocktails Daily
-        </div>
-        <div className="absolute bottom-12 left-16 bg-brand-teal/10 border border-brand-teal/20 text-brand-teal font-bold text-xs px-3 py-1.5 rounded-full rotate-[12deg] hidden md:flex items-center gap-1 shadow-sm select-none">
-          🏄‍♂️ Beginner Surf
-        </div>
-        <div className="absolute top-12 right-12 bg-purple-500/10 border border-purple-500/20 text-purple-600 font-bold text-xs px-3 py-1.5 rounded-full rotate-[8deg] hidden md:flex items-center gap-1 shadow-sm select-none">
-          📸 Aesthetic Feeds
-        </div>
-        <div className="absolute bottom-16 right-20 bg-amber-500/10 border border-amber-500/20 text-amber-600 font-bold text-xs px-3 py-1.5 rounded-full rotate-[-4deg] hidden md:flex items-center gap-1 shadow-sm select-none">
-          🔥 No Boring Buses
-        </div>
-
         <div className="relative z-10 flex flex-col items-center max-w-3xl mx-auto gap-6">
-          <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-brand-orange/10 border border-brand-orange/20 text-brand-orange text-xs font-bold uppercase tracking-wider animate-pulse">
-            <Sparkles className="w-3.5 h-3.5" /> Stop Dreaming, Start Traveling
-          </div>
+          <p className="text-brand-orange text-xs font-bold uppercase tracking-[0.18em]">Indonesia · Small-group travel</p>
 
           <h1 className="font-display font-extrabold text-4xl sm:text-5xl md:text-6xl text-brand-dark leading-tight tracking-tight">
-            Where to next, <span className="text-brand-orange relative inline-block">
-              buddy?
+            Take the scenic route <span className="text-brand-orange relative inline-block">
+              together.
               <svg className="absolute left-0 bottom-[-6px] w-full h-[8px] text-brand-teal fill-current" viewBox="0 0 100 10" preserveAspectRatio="none">
                 <path d="M0,5 Q50,10 100,5" stroke="currentColor" strokeWidth="3" fill="none" />
               </svg>
-            </span> 🌴
+            </span>
           </h1>
 
           <p className="text-gray-600 font-sans text-base sm:text-lg max-w-xl leading-relaxed">
-            Forget standard rigid tour packages. We do casual open-trip adventures where you get to connect with epic people, eat crazy good local food, and live like a local.
+            Browse sample itineraries, compare trip dates, and see what each route includes before you book.
           </p>
 
           {/* Search bar & filter wrapper */}
@@ -118,16 +101,15 @@ export default function HomePage() {
               <Search className="w-5 h-5 text-gray-400 shrink-0" />
               <input
                 type="text"
-                placeholder="Search Bali, Bromo, hiking, beaches..."
+                aria-label="Search destinations and trip details"
+                placeholder="Try Bali, Bromo, sailing, or temples"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full py-2.5 text-sm bg-transparent border-none outline-none focus:ring-0 text-brand-dark placeholder-gray-400 font-sans"
               />
             </div>
-            <button className="px-6 py-3 sm:py-2.5 bg-brand-orange hover:bg-brand-orange-hover text-white font-sans font-bold text-sm rounded-xl sm:rounded-full transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-brand-orange/20">
-              Find Vibes
-            </button>
           </div>
+          <p className="max-w-xl text-xs leading-relaxed text-gray-500">This preview uses sample itineraries, prices, ratings, and availability. Check trip details before making plans.</p>
         </div>
       </section>
 
@@ -135,8 +117,8 @@ export default function HomePage() {
       <section className="flex flex-col gap-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
           <div>
-            <span className="text-brand-teal font-sans font-bold text-xs uppercase tracking-wider">Choose your frequency</span>
-            <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-brand-dark">Match Your Travel Vibe</h2>
+            <span className="text-brand-teal font-sans font-bold text-xs uppercase tracking-wider">Browse by interest</span>
+            <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-brand-dark">What would you like to do?</h2>
           </div>
         </div>
 
@@ -163,15 +145,15 @@ export default function HomePage() {
         <div className="flex justify-between items-end">
           <h3 className="font-display font-bold text-xl sm:text-2xl text-brand-dark flex items-center gap-2">
             <Compass className="w-6 h-6 text-brand-orange animate-spin-slow" />
-            Curated Spots ({filteredDestinations.length})
+            Destinations ({filteredDestinations.length})
           </h3>
         </div>
 
         {filteredDestinations.length === 0 ? (
           <div className="text-center py-16 px-6 bg-white border border-dashed border-amber-200 rounded-3xl flex flex-col items-center gap-3">
             <span className="text-4xl">🏜️</span>
-            <h4 className="font-display font-bold text-lg text-brand-dark">No vibe matches your search...</h4>
-            <p className="text-sm font-sans text-gray-500">Try searching another destination or resetting the vibe filter!</p>
+            <h4 className="font-display font-bold text-lg text-brand-dark">No destinations found</h4>
+            <p className="text-sm font-sans text-gray-500">Try another search or clear the filters.</p>
             <button
               onClick={() => {
                 setSearchQuery("");
@@ -254,12 +236,12 @@ export default function HomePage() {
       {/* 4. Open Trip Schedule Section */}
       <section id="open-trips" className="flex flex-col gap-8 scroll-mt-24">
         <div>
-          <span className="text-brand-orange font-sans font-bold text-xs uppercase tracking-wider">Don't travel alone</span>
+          <span className="text-brand-orange font-sans font-bold text-xs uppercase tracking-wider">Example departures</span>
           <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-brand-dark flex items-center gap-2">
-            📅 Upcoming Open Trips
+            📅 Sample Trip Dates
           </h2>
           <p className="text-gray-500 font-sans text-sm mt-1">
-            Pick a date, reserve your slot, and we'll connect you with the crew in a WhatsApp group!
+            Dates and place counts below are sample data. Open a trip to review the example booking flow.
           </p>
         </div>
 
@@ -277,11 +259,11 @@ export default function HomePage() {
               return (
                 <div
                   key={trip.id}
-                  className="bg-white border border-amber-100 hover:border-brand-teal/40 rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6 transition-all duration-200 shadow-sm hover:shadow-md"
+                  className="grid grid-cols-1 gap-5 rounded-3xl border border-amber-100 bg-white p-5 shadow-sm transition-colors duration-200 hover:border-brand-teal/40 hover:shadow-md sm:grid-cols-2 sm:items-center sm:gap-x-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(150px,0.85fr)_minmax(185px,1.2fr)_minmax(218px,1fr)] lg:gap-5 lg:p-6"
                 >
                   {/* Destination Thumb & Title */}
-                  <div className="flex items-center gap-4">
-                    <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shrink-0 bg-gray-100 border border-gray-100">
+                  <div className="flex min-w-0 items-center gap-4">
+                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-gray-100 bg-gray-100 sm:h-20 sm:w-20">
                       <Image
                         src={trip.destination.image}
                         alt={trip.destination.title}
@@ -290,45 +272,53 @@ export default function HomePage() {
                         className="object-cover"
                       />
                     </div>
-                    <div>
-                      <span className="px-2 py-0.5 rounded-full bg-brand-orange/10 text-brand-orange text-[10px] font-sans font-bold uppercase tracking-wider block w-fit mb-1.5">
+                    <div className="min-w-0">
+                      <span className="mb-1.5 block min-h-4 w-fit rounded-full bg-brand-orange/10 px-2 py-0.5 font-sans text-[10px] font-bold uppercase tracking-wider text-brand-orange">
                         {trip.destination.vibe}
                       </span>
-                      <h4 className="font-display font-extrabold text-base sm:text-lg text-brand-dark">
+                      <h4 className="line-clamp-2 min-h-12 font-display text-base font-extrabold leading-6 text-brand-dark sm:text-lg">
                         {trip.destination.title}
                       </h4>
-                      <div className="flex items-center gap-1.5 text-xs text-gray-500 font-sans mt-0.5">
+                      <div className="mt-0.5 flex items-center gap-1.5 font-sans text-xs text-gray-500">
                         <MapPin className="w-3.5 h-3.5 text-brand-teal shrink-0" />
-                        <span>Indonesia</span>
+                        <span className="truncate">{trip.destination.id === "motogp-sepang" ? "Sepang, Malaysia" : trip.destination.id === "motogp-mandalika" ? "Lombok, Indonesia" : "Indonesia"}</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Dates & Schedule */}
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-brand-sand-dark flex items-center justify-center text-brand-teal shrink-0">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-sand-dark text-brand-teal">
                       <Calendar className="w-5 h-5" />
                     </div>
-                    <div>
-                      <span className="text-[10px] font-sans font-medium text-gray-400 block uppercase">trip schedule</span>
-                      <span className="text-sm sm:text-base font-sans font-bold text-brand-dark">
-                        {trip.startDate} - {trip.endDate}, {trip.year}
+                    <div className="min-w-0">
+                      <span className="block font-sans text-[10px] font-medium uppercase text-gray-400">Sample dates</span>
+                      <span className="mt-1 block whitespace-nowrap font-sans text-sm font-bold text-brand-dark sm:text-base">
+                        {trip.startDate} – {trip.endDate}
                       </span>
+                      <span className="block font-sans text-xs text-gray-500">{trip.year}</span>
                     </div>
                   </div>
 
                   {/* Slots Remaining with Bar Indicator */}
-                  <div className="flex flex-col gap-1.5 lg:max-w-xs w-full">
-                    <div className="flex justify-between items-center text-xs font-sans">
-                      <span className="text-gray-400 font-medium flex items-center gap-1">
-                        <Users className="w-3.5 h-3.5" /> Slots Left
+                  <div className="flex min-w-0 flex-col gap-2 sm:col-span-2 lg:col-span-1">
+                    <div className="flex items-center justify-between gap-3 font-sans text-xs">
+                      <span className="flex items-center gap-1 whitespace-nowrap font-medium text-gray-400">
+                        <Users className="w-3.5 h-3.5" /> Sample availability
                       </span>
-                      <span className={`font-bold ${isSoldOut ? "text-red-500 animate-pulse" : "text-brand-teal"}`}>
-                        {isSoldOut ? "SOLD OUT 😭" : `${slotsLeft} of ${trip.totalSlots} slots free`}
+                      <span className={`text-right font-bold ${isSoldOut ? "text-red-500" : "text-brand-teal"}`}>
+                        {isSoldOut ? "No sample places" : `${slotsLeft} of ${trip.totalSlots} sample places`}
                       </span>
                     </div>
                     {/* Progress Bar */}
-                    <div className="w-full h-2.5 bg-brand-sand-dark rounded-full overflow-hidden">
+                    <div
+                      className="h-2.5 w-full overflow-hidden rounded-full bg-brand-sand-dark"
+                      role="progressbar"
+                      aria-label={`Sample places booked for ${trip.destination.title}`}
+                      aria-valuemin={0}
+                      aria-valuemax={trip.totalSlots}
+                      aria-valuenow={trip.bookedSlots}
+                    >
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${
                           isSoldOut
@@ -337,29 +327,30 @@ export default function HomePage() {
                             ? "bg-amber-500"
                             : "bg-brand-teal"
                         }`}
-                        style={{ width: `${percentBooked}%` }}
-                      ></div>
+                        style={{ width: `${Math.max(0, Math.min(100, percentBooked))}%` }}
+                      />
                     </div>
                   </div>
 
                   {/* Pricing and Action */}
-                  <div className="flex items-center justify-between lg:justify-end gap-6 pt-4 lg:pt-0 border-t border-gray-100 lg:border-none">
-                    <div>
-                      <span className="text-[10px] font-sans font-medium text-gray-400 block uppercase">all inclusive</span>
-                      <span className="text-xl sm:text-2xl font-display font-black text-brand-orange">${trip.price}</span>
+                  <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_120px] items-center gap-3 border-t border-gray-100 pt-4 sm:col-span-2 lg:col-span-1 lg:border-0 lg:pt-0">
+                    <div className="min-w-0">
+                      <span className="block whitespace-nowrap font-sans text-[10px] font-medium uppercase text-gray-400">Sample price (USD)</span>
+                      <span className="block font-display text-xl font-black text-brand-orange sm:text-2xl">${trip.price}</span>
                     </div>
                     <Link
                       href={isSoldOut ? "#" : `/book/${trip.destination.id}?tripId=${trip.id}`}
-                      className={`px-6 py-3.5 sm:px-8 sm:py-4 rounded-2xl font-sans font-extrabold text-sm shadow-md transition-all duration-200 text-center ${
+                      aria-disabled={isSoldOut}
+                      className={`flex h-14 w-[120px] shrink-0 items-center justify-center whitespace-nowrap rounded-2xl px-3 font-sans text-sm font-extrabold shadow-md transition-colors duration-200 ${
                         isSoldOut
-                          ? "bg-gray-100 border border-gray-200 text-gray-400 cursor-not-allowed shadow-none"
-                          : "bg-brand-orange hover:bg-brand-orange-hover text-white hover:scale-105 active:scale-95 shadow-brand-orange/20 cursor-pointer"
+                          ? "cursor-not-allowed border border-gray-200 bg-gray-100 text-gray-400 shadow-none"
+                          : "cursor-pointer bg-brand-orange text-white shadow-brand-orange/20 hover:bg-brand-orange-hover"
                       }`}
                       onClick={(e) => {
                         if (isSoldOut) e.preventDefault();
                       }}
                     >
-                      {isSoldOut ? "Full" : "Secure Slot 🚀"}
+                      {isSoldOut ? "Full" : "View trip"}
                     </Link>
                   </div>
                 </div>

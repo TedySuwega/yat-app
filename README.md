@@ -1,163 +1,109 @@
-# YoloTrips 🌴 — Casual Travel Web Application
+# YoloTrips
 
-A complete, ready-to-run, vibrant, and casual Travel Web Application designed specifically for Gen Z and millennial travelers. Built with **Next.js 16 (App Router)**, **Tailwind CSS v4**, and **Lucide React** for icons, it features local state persistence for testing booking pipelines without external database requirements.
+YoloTrips adalah prototipe web untuk menjelajahi contoh perjalanan kelompok kecil dan mencoba proses pendaftaran trip. Aplikasi ini memodelkan dua peran: **traveler** yang memilih trip dan mengirim pendaftaran, serta **crew/admin** yang melihat dan mengelola pendaftaran.
 
----
+> **Status aplikasi:** tanggal, harga, rating, ketersediaan tempat, dan beberapa booking adalah data contoh. Booking yang berhasil disimpan belum berarti pembayaran sudah dilakukan atau trip sudah dikonfirmasi operator.
 
-## Alur bisnis
+## Gambaran bisnis
 
-Traveler dan admin adalah dua peran yang terpisah. Traveler selesai setelah dapat tiket. Admin tidak ikut join trip; admin mengambil alih dari dashboard untuk ping WhatsApp dan mengelola registrasi.
+Konsep yang dimodelkan adalah open trip: beberapa traveler mendaftar pada keberangkatan yang sama, lalu crew mengelola daftar peserta dan menghubungi mereka untuk koordinasi. Traveler memakai halaman depan untuk membandingkan tujuan dan jadwal. Admin memakai dashboard untuk menangani pendaftaran setelah masuk.
 
-### Traveler — join trip sampai tiket
-
-```mermaid
-flowchart TD
-  explore[Explore destinasi dan open trip] --> detail[Buka detail destinasi]
-  detail --> pilih[Pilih tanggal open trip]
-  pilih --> data[Isi nama, email, WhatsApp, jumlah kursi]
-  data --> vibe[Pilih vibe]
-  vibe --> review[Review harga dan konfirmasi]
-  review --> simpan[Booking tersimpan, kursi berkurang]
-  simpan --> bayar[Pembayaran mock Midtrans]
-  bayar --> email[Email konfirmasi, mock jika Resend belum diisi]
-  email --> tiket[Tiket dengan kode booking dan QR mock]
-  tiket --> selesai[Kembali ke Explore]
-```
-
-Yang traveler bawa pulang: kode booking seperti `TKT-BALI-1234` dan QR mock. Status di database saat ini `confirmed`, yang di dashboard tampil sebagai **Awaiting**. WhatsApp belum terkirim di langkah ini.
-
-### Admin — operasional setelah ada tiket
+Saat ini aplikasi adalah prototipe alur tersebut. Belum ada katalog penawaran yang terhubung ke operator, inventaris tempat secara langsung, atau pembayaran yang diselesaikan di checkout.
 
 ```mermaid
-flowchart TD
-  login[Login crew di /login] --> dashboard[Admin dashboard]
-  dashboard --> lihat[Lihat registrasi baru berstatus Awaiting]
-  lihat --> ping[Auto Ping WA via Fonnte]
-  lihat --> manual[Buka chat wa.me secara manual]
-  lihat --> batal[Batalkan booking, kursi kembali]
-  ping --> status[Status jadi Pinged]
-  status --> pesan[WhatsApp konfirmasi terkirim, atau tercatat di terminal jika token Fonnte masih mock]
+flowchart LR
+  T[Traveler] --> H[Homepage: cari tujuan dan jadwal]
+  H --> D[Detail destinasi]
+  D --> B[Form booking contoh]
+  B --> DB[(Booking tersimpan)]
+  C[Crew/Admin] --> L[Login]
+  L --> A[Dashboard admin]
+  DB --> A
+  A --> W[Ping WhatsApp atau ubah status]
+  A --> X[Batalkan booking]
 ```
 
-Login admin terpisah dari traveler. Akun lokal bawaan: `admin@yolotrips.com` / `admin123`.
+## Alur traveler
 
-### Serah terima
+1. **Homepage (`/`)** — mencari destinasi, memfilter berdasarkan minat, dan melihat contoh jadwal, harga, serta ketersediaan.
+2. **Detail destinasi (`/destination/[id]`)** — membaca ringkasan rute, highlight, itinerary, dan checklist barang; lalu memilih salah satu jadwal contoh.
+3. **Booking (`/book/[id]`)** — mengisi nama, email, WhatsApp, dan jumlah traveler.
+4. **Travel preference** — memilih minat perjalanan. Pilihan ini disimpan pada booking dan terlihat admin. Pilihan tersebut tidak mengubah destinasi, itinerary, harga, atau mengelompokkan traveler secara otomatis.
+5. **Review** — memeriksa ringkasan, lalu menyimpan booking contoh. Aplikasi membuat kode demo dan menampilkan ringkasan; ini bukan tiket perjalanan yang dapat dipakai.
 
-```mermaid
-sequenceDiagram
-  actor Traveler
-  participant App
-  actor Admin
-  participant WhatsApp
+### Yang terjadi saat booking disimpan
 
-  Traveler->>App: Join trip dan konfirmasi
-  App->>App: Simpan booking, kurangi kursi
-  App-->>Traveler: Tiket dan QR mock
-  Admin->>App: Buka dashboard, pilih booking Awaiting
-  Admin->>App: Auto Ping WA
-  App->>WhatsApp: Kirim konfirmasi registrasi
-  App-->>Admin: Status berubah menjadi Pinged
+- Booking disimpan di SQLite lokal. Untuk development, aplikasi juga punya data fallback jika SQLite tidak dapat dipakai.
+- Jumlah tempat pada jadwal dikurangi sesuai jumlah traveler.
+- Endpoint pembayaran Midtrans dipanggil, tetapi halaman booking saat ini tidak mengarahkan traveler ke checkout atau memverifikasi pembayaran. **Tidak ada pembayaran yang dikumpulkan oleh flow ini.**
+- Email memakai log mock jika `RESEND_API_KEY` tidak tersedia. WhatsApp dikirim kemudian oleh admin, bukan otomatis saat traveler mengisi form.
+
+## Alur admin
+
+Admin membuka `/admin`. Jika belum login, aplikasi mengarahkan ke `/login`. Admin hanya mengakses dashboard setelah sesi login valid.
+
+| Bagian dashboard | Fungsi |
+| --- | --- |
+| **Bookings & Registrations** | Melihat booking, kontak traveler, tujuan, tanggal, jumlah orang, preferensi, dan status. Data awal di database development berisi booking contoh. |
+| **Search dan filter** | Mencari booking berdasarkan nama, email, atau kode; memfilter tujuan dan status. |
+| **Awaiting / Pinged** | `Awaiting` berarti booking tersimpan dan menunggu tindak lanjut crew. `Pinged` berarti admin sudah menjalankan aksi ping. Status database-nya adalah `confirmed` dan `pinged`. |
+| **Auto Ping WA** | Mengirim pesan melalui Fonnte bila token tersedia. Tanpa token, aplikasi hanya menulis simulasi ke log server; status UI tetap dapat berubah menjadi `Pinged`. |
+| **Cancel Booking** | Menghapus booking dan mengembalikan jumlah tempat pada jadwal. |
+| **Media Manager** | Mengunggah gambar. Server mengubahnya menjadi WebP berukuran 1200 × 800 untuk folder upload lokal. |
+
+Angka di kartu dashboard dihitung dari booking yang tersimpan. Karena data yang ada masih contoh dan pembayaran tidak dilakukan di checkout, angka booking value bukan pendapatan yang sudah dibayar.
+
+## Status yang terlihat
+
+```text
+Traveler menyimpan booking
+  └── database: confirmed → dashboard: Awaiting
+        ├── admin menjalankan ping → database: pinged → dashboard: Pinged
+        └── admin membatalkan → booking dihapus dan tempat dikembalikan
 ```
 
-### Status booking
+Ping bisa dikirim ulang. Dalam mock mode, pesannya tidak sampai ke traveler meskipun UI menandai aksi ping.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Awaiting: traveler selesai join trip
-  Awaiting --> Pinged: admin Auto Ping WA
-  Pinged --> Awaiting: admin toggle status
-  Awaiting --> Batal: admin hapus booking
-  Pinged --> Batal: admin hapus booking
-```
+## Batasan prototipe
 
-Di database, Awaiting disimpan sebagai `confirmed` dan Pinged sebagai `pinged`. Batal menghapus booking dan mengembalikan kursi.
+- Jadwal, harga, rating, jumlah tempat, dan booking bukan penawaran atau transaksi live.
+- Preferensi traveler dicatat untuk admin; belum ada pencocokan atau pengelompokan otomatis.
+- Pembayaran belum diselesaikan di UI booking.
+- Email dan WhatsApp bergantung pada konfigurasi layanan. Tanpa konfigurasi, keduanya berjalan dalam mode mock.
+- Informasi itinerary dan inclusions perlu diverifikasi oleh operator sebelum dipakai sebagai penawaran nyata.
 
-Traveler tidak melihat pintu admin. Navbar dan footer tidak menautkan dashboard. Crew membuka `http://localhost:3000/admin` langsung. Kalau belum login, aplikasi mengarahkan ke `/login`.
+## Menjalankan secara lokal
 
----
-
-## 🎨 Design System & Aesthetics
-- **Theme Palette**: Pastel Sand background (`#FCF8F2`), Sunset Orange accents (`#FF6B4A`), and Deep Ocean Teal details (`#14B8A6`).
-- **Typography**: Playful yet clean Google Fonts (`Plus Jakarta Sans` for body, `Outfit` for display and headlines).
-- **Layout & Interaction**: Glassmorphic floating navigation bar, rounded cards (`rounded-3xl`), micro-interactions, float animations, and animated seats progress trackers.
-
----
-
-## 🚀 Key Features
-
-1. **Homepage (`app/page.tsx`)**:
-   - **Hero Banner**: Catchy headline ("Where to next, buddy? 🌴") with dual search and vibe filtering selectors.
-   - **Vibe Checks**: Interactive tabs to filter destinations by travel styles: *Chill Explorer*, *Adrenaline Junkie*, *Foodie*, or *Culture Nomad*.
-   - **Featured Cards**: Displaying ratings, tags, pricing, and visual stamps with smooth hover translations.
-   - **Open Trip Timelines**: Table schedules showing dates, slots left indicator, progress bars, and direct booking triggers.
-
-2. **Destination Detail Page (`app/destination/[id]/page.tsx`)**:
-   - Dynamic route resolving URL parameters via React's `use` hook.
-   - **Interactive Packing Checklist**: Check off essential gear as you get ready!
-   - **Itinerary Accordion**: Toggleable day-by-day breakdowns with slide animations.
-   - **Sidebar checkout widget**: Date selection and instant seat reservation CTA.
-
-3. **Multi-Step Booking Flow (`app/book/[id]/page.tsx`)**:
-   - **Step 1**: Contact info (Name, Email, WhatsApp) and seats count controls.
-   - **Step 2**: Visual Vibe Selection card grid.
-   - **Step 3**: Ticket summary calculation (base price × seats) with purchase confirmation.
-   - **Booking Success Ticket**: Confetti animation, mock ticket layout with QR code, and direct booking references (e.g. `TKT-BALI-1234`). Traveler stops here. WhatsApp confirmation is sent later by admin.
-
-4. **Interactive Admin Dashboard (`app/admin/page.tsx`)**:
-   - Real-time aggregations (Total Bookings, Revenue, Tickets Sold, Most Popular Vibe).
-   - Filterable data table by search keyword, destination spot, or communication status.
-   - Interactive commands: "Simulate WhatsApp Ping" and "Cancel Booking" with reactive state changes.
-   - Local storage controllers: "Reset Demo Data" (seeds mock records for testing) and "Wipe Storage".
-
----
-
-## 📂 Project Structure
-
-```bash
-yat-app/
-├── app/
-│   ├── admin/
-│   │   └── page.tsx              # Admin View with metric counters and tables
-│   ├── book/[id]/
-│   │   └── page.tsx              # Multi-step booking form & Success Ticket
-│   ├── components/
-│   │   ├── Footer.tsx            # Playful Gen Z themed footer
-│   │   └── Navbar.tsx            # Floating glassmorphism navbar
-│   ├── data/
-│   │   └── destinations.ts       # 4 Curated Spots + open trip schedules
-│   ├── destination/[id]/
-│   │   └── page.tsx              # Details page with checklist & accordions
-│   ├── globals.css               # Tailwind imports, colors & animations
-│   └── layout.tsx                # Font loading (Outfit & Jakarta) + wrappers
-├── public/                       # Core assets & favicon
-├── next.config.ts                # Next.js configurations & image remote patterns
-├── package.json                  # Dependencies (React 19, Next 16, Lucide React)
-└── tsconfig.json                 # TypeScript rules
-```
-
----
-
-## ⚙️ Quick Setup Guide
-
-### 1. Initialize and Enter the Project
-Navigate to the directory where the code is written:
-```bash
-cd /Users/tedysuwega/Workspace/MyProject/Learn/WebApp/yat-app
-```
-
-### 2. Install Dependencies
-All necessary packages (Next, React, Tailwind, and Lucide React) are configured in `package.json`. Run:
-```bash
+```powershell
+cd D:\WorkSpace\yat-app
 npm install
-```
-
-### 3. Start the Development Server
-Launch the local web server:
-```bash
 npm run dev
 ```
 
-### 4. Visit the Application
-Open your web browser and navigate to:
-- **Traveler app**: [http://localhost:3000](http://localhost:3000)
-- **Admin login**: [http://localhost:3000/login](http://localhost:3000/login) then [http://localhost:3000/admin](http://localhost:3000/admin). Dashboard tanpa sesi admin akan kembali ke login.
+Buka [http://localhost:3000](http://localhost:3000) untuk homepage traveler. Login admin ada di [http://localhost:3000/login](http://localhost:3000/login), dashboard ada di [http://localhost:3000/admin](http://localhost:3000/admin).
+
+Atur akun awal sebelum database dibuat dengan `.env.local`:
+
+```env
+ADMIN_INITIAL_EMAIL=admin@example.com
+ADMIN_INITIAL_PASSWORD=choose-a-password
+ADMIN_SESSION_SECRET=replace-with-a-random-secret-of-at-least-32-characters
+```
+
+Email dan password awal hanya dipakai saat tabel admin masih kosong. Mengubah nilai tersebut setelah akun sudah tersimpan tidak mengganti akun dalam database. File `.env.local` tidak ikut Git.
+
+Integrasi opsional:
+
+- `RESEND_API_KEY` untuk email.
+- `MIDTRANS_SERVER_KEY` dan `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY` untuk membuat transaksi Midtrans. Halaman booking tetap perlu alur redirect dan verifikasi pembayaran sebelum dapat dianggap checkout sungguhan.
+- `FONNTE_TOKEN` untuk ping WhatsApp dari dashboard.
+
+Database development berada di `data/yolotrips.db` dan tidak disimpan di Git.
+
+## Teknologi
+
+- Next.js App Router dan React
+- Tailwind CSS
+- SQLite melalui `better-sqlite3`
+- Zod untuk validasi request
+- Midtrans, Resend, Fonnte, dan Sharp untuk integrasi pendukung

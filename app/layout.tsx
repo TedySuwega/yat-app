@@ -17,21 +17,21 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: { default: "YoloTrips 🌴 | Where to next, buddy?", template: "%s | YoloTrips" },
-  description: "Curated aesthetic trips and adventures for Gen Z & millennial travelers. Join our next open trip, make epic friends, and explore like a local.",
-  keywords: "travel app, travel vibes, open trip, bali trip, mount bromo sunrise, labuan bajo sailing, yogyakarta, adventure travel, young travelers",
-  authors: [{ name: "YoloTrips Crew" }],
+  title: { default: "YoloTrips | Small-group trips in Indonesia", template: "%s | YoloTrips" },
+  description: "Explore sample small-group itineraries for Bali, Labuan Bajo, Mount Bromo, Yogyakarta, and MotoGP weekends.",
+  keywords: "Indonesia small-group trips, Bali itinerary, Mount Bromo, Labuan Bajo, Yogyakarta, MotoGP Mandalika",
+  authors: [{ name: "YoloTrips" }],
   openGraph: {
     type: "website",
     siteName: "YoloTrips",
-    title: "YoloTrips 🌴 | Aesthetic Open Trips for Gen Z",
-    description: "Casual open-trip adventures in Indonesia. No boring tours — just vibes, friends, and epic destinations.",
+    title: "YoloTrips | Small-group trips in Indonesia",
+    description: "Browse sample small-group itineraries and trip dates across Indonesia.",
     images: [{ url: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&h=630&q=80", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "YoloTrips 🌴 | Aesthetic Open Trips",
-    description: "Casual open-trip adventures in Indonesia. No boring tours — just vibes, friends, and epic destinations.",
+    title: "YoloTrips | Small-group trips in Indonesia",
+    description: "Browse sample small-group itineraries and trip dates across Indonesia.",
   },
 };
 

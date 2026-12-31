@@ -10,7 +10,6 @@ import {
   Check,
   ChevronDown,
   Calendar,
-  AlertTriangle,
   Sparkles,
   ArrowLeft,
   Luggage,
@@ -152,10 +151,10 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
             <div className="px-3.5 py-1.5 rounded-full bg-white/95 text-brand-dark font-sans font-extrabold text-sm flex items-center gap-1 shadow-sm">
               <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
               <span>{dest.rating}</span>
-              <span className="text-gray-400 font-normal text-xs">({dest.reviewsCount} reviews)</span>
+              <span className="text-gray-400 font-normal text-xs">sample reviews</span>
             </div>
             <div className="text-white hidden sm:block">
-              <span className="text-xs text-gray-300 font-sans font-medium uppercase block tracking-wider">starts at</span>
+              <span className="text-xs text-gray-300 font-sans font-medium uppercase block tracking-wider">sample price · USD</span>
               <span className="text-3xl font-display font-black text-white">${dest.price}</span>
             </div>
           </div>
@@ -169,7 +168,7 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
           {/* Description */}
           <div className="bg-white border border-amber-100 rounded-3xl p-6 sm:p-8 flex flex-col gap-4 shadow-sm">
             <h2 className="font-display font-extrabold text-xl sm:text-2xl text-brand-dark flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-brand-orange animate-pulse" /> The Vibe & Details
+              <Sparkles className="w-5 h-5 text-brand-orange" /> Route overview
             </h2>
             <p className="text-gray-600 font-sans text-sm sm:text-base leading-relaxed whitespace-pre-line">
               {dest.description}
@@ -282,18 +281,18 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
           <div className="bg-white border-2 border-brand-teal/20 rounded-[2rem] p-6 sm:p-8 flex flex-col gap-6 shadow-lg shadow-brand-dark/5">
             <div className="flex justify-between items-end border-b border-gray-100 pb-4">
               <div>
-                <span className="text-[10px] font-sans font-medium text-gray-400 block uppercase">total price</span>
+                <span className="text-[10px] font-sans font-medium text-gray-400 block uppercase">sample price · USD</span>
                 <span className="text-3xl font-display font-black text-brand-orange">${dest.price}</span>
               </div>
               <span className="px-3 py-1 rounded-full bg-brand-teal/10 text-brand-teal font-sans font-bold text-xs">
-                All Inclusive 🎒
+                Per traveler
               </span>
             </div>
 
             {/* Date Select Section */}
             <div className="flex flex-col gap-3">
               <label className="font-display font-bold text-sm text-brand-dark flex items-center gap-1.5">
-                <Calendar className="w-4.5 h-4.5 text-brand-teal" /> Choose Upcoming Date
+                <Calendar className="w-4.5 h-4.5 text-brand-teal" /> Sample dates
               </label>
 
               <div className="flex flex-col gap-2.5">
@@ -319,7 +318,7 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
                           {trip.startDate} - {trip.endDate}, {trip.year}
                         </span>
                         <span className="text-[10px] text-gray-400 font-sans mt-0.5">
-                          ${trip.price} • All Inclusive
+                          ${trip.price} USD per traveler
                         </span>
                       </div>
                       <span className={`text-[10px] font-sans font-bold px-2 py-0.5 rounded-full ${
@@ -329,23 +328,13 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
                           ? "bg-amber-100 text-amber-600"
                           : "bg-brand-teal/10 text-brand-teal"
                       }`}>
-                        {sold ? "SOLD OUT" : left <= 3 ? `Only ${left} left!` : `${left} slots`}
+                        {sold ? "No sample places" : `${left} sample places`}
                       </span>
                     </button>
                   );
                 })}
               </div>
             </div>
-
-            {/* Alert banner if low slots */}
-            {!isSoldOut && slotsLeft <= 3 && (
-              <div className="flex gap-2.5 p-3.5 bg-amber-50 border border-amber-200/50 rounded-2xl text-amber-700 font-sans text-xs">
-                <AlertTriangle className="w-5 h-5 shrink-0 text-amber-600" />
-                <p>
-                  <strong>Quick check!</strong> Only {slotsLeft} slots remain for this trip. Lock it down before someone else does!
-                </p>
-              </div>
-            )}
 
             {/* Quick Trip Vibe Card */}
             <div className="flex items-center gap-3 p-3.5 bg-brand-sand rounded-2xl border border-amber-100">
@@ -372,16 +361,14 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
               }`}
               disabled={isSoldOut}
             >
-              {isSoldOut ? "Fully Booked 😭" : "Join This Trip! 🚀"}
+              {isSoldOut ? "No sample places" : "Continue to sample booking"}
             </button>
           </div>
 
           {/* Quick Info Box */}
           <div className="p-4 bg-gray-50 border border-gray-200/60 rounded-2xl text-xs font-sans text-gray-500 flex gap-2">
             <Info className="w-4 h-4 text-gray-400 shrink-0 mt-0.5" />
-            <p className="leading-relaxed">
-              <strong>Need a custom plan?</strong> We handle flights and stays but if you need customized airport drops, just ping us after booking!
-            </p>
+            <p className="leading-relaxed">Sample itinerary, dates, ratings, prices, and availability. Confirm the route and inclusions with the trip operator before booking travel.</p>
           </div>
         </div>
       </div>

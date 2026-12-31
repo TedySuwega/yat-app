@@ -80,7 +80,7 @@ function LoginForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white font-sans text-sm text-brand-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-orange/30 focus:border-brand-orange transition-all"
-          placeholder="admin@yolotrips.com"
+          placeholder="admin@admin.com"
         />
       </div>
 
