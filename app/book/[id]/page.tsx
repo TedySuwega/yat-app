@@ -525,6 +525,10 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
                     </div>
                   </div>
 
+                  <p className="rounded-xl bg-gray-50 px-3 py-2 text-xs leading-relaxed text-gray-600">
+                    Traveler list: {showInRoster ? "your first name and travel vibe will appear on this trip page." : "your name will stay off the public traveler list."} Email and WhatsApp remain private.
+                  </p>
+
                   <div className="mt-2 pt-4 border-t border-dashed border-amber-200 flex items-center justify-between">
                     <div>
                       <span className="font-sans text-xs font-medium text-gray-400">

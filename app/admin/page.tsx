@@ -34,6 +34,7 @@ interface Booking {
   whatsapp: string;
   seats: number;
   vibe: string;
+  showInRoster: boolean;
   totalPrice: number;
   bookedAt: string;
   status: string;
@@ -589,6 +590,9 @@ export default function AdminPage() {
                             <td className="px-6 py-4.5">
                               <span className="font-bold text-brand-dark block">{b.fullName}</span>
                               <span className="text-[10px] text-gray-400 block mt-0.5">{b.email}</span>
+                              <span className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold ${b.showInRoster ? "bg-brand-teal/10 text-brand-teal" : "bg-gray-100 text-gray-500"}`}>
+                                {b.showInRoster ? "First name shared on trip page" : "Not listed publicly"}
+                              </span>
                               <div className="flex items-center gap-2 mt-1">
                                 <a
                                   href={`https://wa.me/${(b.whatsapp || "").replace(/\D/g, "")}`}
@@ -707,6 +711,10 @@ export default function AdminPage() {
                           <div>
                             <span className="text-gray-400 font-semibold block uppercase text-[10px]">Vibe Match</span>
                             <span className="font-bold text-brand-teal">{b.vibe}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-400 font-semibold block uppercase text-[10px]">Public roster</span>
+                            <span className={`font-bold ${b.showInRoster ? "text-brand-teal" : "text-gray-500"}`}>{b.showInRoster ? "First name shared" : "Private"}</span>
                           </div>
                           <div className="col-span-2">
                             <span className="text-gray-400 font-semibold block uppercase text-[10px]">Destination</span>

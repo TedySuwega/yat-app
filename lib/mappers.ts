@@ -42,6 +42,7 @@ export interface DbBooking {
   whatsapp: string;
   seats: number;
   vibe: string | null;
+  show_in_roster: number;
   total_price: number;
   status: string;
   payment_ref: string | null;
@@ -110,6 +111,7 @@ export function mapBooking(row: DbBookingEnriched) {
     whatsapp: row.whatsapp,
     seats: row.seats,
     vibe: row.vibe ?? "",
+    showInRoster: Boolean(row.show_in_roster),
     totalPrice: row.total_price,
     bookedAt: row.booked_at,
     status: row.status,

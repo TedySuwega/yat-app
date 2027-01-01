@@ -241,7 +241,7 @@ export default function HomePage() {
             📅 Sample Trip Dates
           </h2>
           <p className="text-gray-500 font-sans text-sm mt-1">
-            Crew-led trips keep the group between 8 and 12 travelers. Counts and dates here are sample data; open a trip to review the example registration flow.
+            Crew-led trips aim for 8–12 travelers. The counts below are sample seat totals, not a public list of names. Open a trip to meet the example crew and see the opt-in traveler list.
           </p>
         </div>
 
