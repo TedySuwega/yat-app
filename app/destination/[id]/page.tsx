@@ -18,13 +18,19 @@ import {
 } from "lucide-react";
 import { destinations as fallbackDestinations, type Destination } from "../../data/destinations";
 
-const sampleTripmates = [
-  { name: "Dina", initials: "DI", note: "Traveling solo" },
-  { name: "Rafi", initials: "RA", note: "Here for the food" },
-  { name: "Maya", initials: "MA", note: "First group trip" },
-  { name: "Ardi", initials: "AR", note: "Likes a flexible plan" },
-  { name: "Nisa", initials: "NI", note: "Culture and local spots" },
-  { name: "Bayu", initials: "BA", note: "Ready to meet the crew" },
+const sampleCrew = [
+  {
+    name: "Dimas Pratama",
+    initials: "DP",
+    role: "Trip leader",
+    description: "Hosts the trip, keeps the group connected, and helps the crew adjust the plan together.",
+  },
+  {
+    name: "Ayu Lestari",
+    initials: "AL",
+    role: "Guide & crew",
+    description: "Supports local activities, coordinates the day, and helps travelers on the ground.",
+  },
 ];
 
 interface DestinationPageProps {
@@ -221,31 +227,23 @@ export default function DestinationDetailPage({ params, searchParams }: Destinat
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-brand-teal">Hosted by YoloTrips</span>
-                <h2 className="mt-1 font-display text-xl font-extrabold text-brand-dark">A small crew goes with you</h2>
-                <p className="mt-2 max-w-xl text-sm leading-relaxed text-gray-600">The trip is designed around a crew lead and a guide co-host, so there is a familiar point of contact while the group gets to know each other.</p>
+                <h2 className="mt-1 font-display text-xl font-extrabold text-brand-dark">Trip leader &amp; crew</h2>
+                <p className="mt-2 max-w-xl text-sm leading-relaxed text-gray-600">Meet the people hosting the trip. Each departure should show its own leader and guide so travelers know who will be with them.</p>
               </div>
-              <span className="w-fit rounded-full bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-700">Crew profile details pending</span>
+              <span className="w-fit rounded-full bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-700">Example crew · demo</span>
             </div>
-            <p className="mt-4 border-t border-gray-100 pt-4 text-xs leading-relaxed text-gray-500">Names, photos, experience, and verification details are not published in this demo. Add those before opening a real departure.</p>
-          </section>
-
-          <section className="rounded-3xl border border-amber-100 bg-white p-6 shadow-sm sm:p-8">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-brand-teal">Meet the group</span>
-                <h2 className="mt-1 font-display text-xl font-extrabold text-brand-dark">Your tripmates</h2>
-              </div>
-              <span className="rounded-full bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-700">Sample profiles · demo</span>
-            </div>
-            <p className="mt-2 text-sm leading-relaxed text-gray-600">A preview of the kind of traveler introductions this page can show. These names and profiles are placeholders, not confirmed bookings.</p>
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {sampleTripmates.map((traveler, index) => (
-                <article key={traveler.initials} className="rounded-2xl border border-gray-100 bg-gray-50/70 p-3 sm:p-4">
-                  <div className={`flex h-11 w-11 items-center justify-center rounded-full font-display text-sm font-extrabold ${index % 3 === 0 ? "bg-brand-teal/15 text-brand-teal" : index % 3 === 1 ? "bg-brand-orange/15 text-brand-orange" : "bg-violet-100 text-violet-700"}`} aria-label={`Sample avatar for ${traveler.name}`}>
-                    {traveler.initials}
+            <p className="mt-2 text-xs leading-relaxed text-gray-500">The names and bios below are placeholders for the POC, not actual YoloTrips crew profiles.</p>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              {sampleCrew.map((crewMember, index) => (
+                <article key={crewMember.initials} className="flex gap-4 rounded-2xl border border-gray-100 bg-gray-50/70 p-4 sm:p-5">
+                  <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full font-display text-sm font-extrabold ${index === 0 ? "bg-brand-teal/15 text-brand-teal" : "bg-brand-orange/15 text-brand-orange"}`} aria-label={`Example avatar for ${crewMember.name}`}>
+                    {crewMember.initials}
                   </div>
-                  <h3 className="mt-3 font-display text-sm font-bold text-brand-dark">{traveler.name}</h3>
-                  <p className="mt-0.5 text-xs text-gray-500">{traveler.note}</p>
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wide text-brand-teal">{crewMember.role}</span>
+                    <h3 className="mt-0.5 font-display text-base font-bold text-brand-dark">{crewMember.name}</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-gray-600">{crewMember.description}</p>
+                  </div>
                 </article>
               ))}
             </div>

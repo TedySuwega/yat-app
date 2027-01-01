@@ -85,10 +85,10 @@ Versi aplikasi saat ini sudah menampilkan aturan grup kecil, fleksibilitas itine
 
 Halaman [contoh trip Thailand JoinMyTrip](https://www.joinmytrip.com/en/trips/-thailands-schuonste-straende--10-13-tage-krabi-koh-tao-koh-phangan--NTZC) membantu menunjukkan bagaimana detail trip dapat menjawab pertanyaan traveler sebelum mereka reserve: siapa leader-nya, seperti apa rutenya, apa yang termasuk, dan bagaimana bertanya. YoloTrips mengadopsi struktur informasinya, bukan menyalin teks atau asetnya.
 
-Yang sudah ditambahkan di YoloTrips: **View trip** menuju halaman detail, lokasi dan peta area, ringkasan ukuran grup, bagian crew, contoh kartu **Your tripmates**, foto ilustrasi pada hari itinerary, itinerary fleksibel, penjelasan minimum keberangkatan, FAQ, dan CTA ke data traveler. Nama tripmates dan foto per hari masih dummy: itinerary memakai foto destinasi yang sama sampai crew mengunggah foto aktivitas spesifik. Yang masih perlu diisi sebelum trip nyata:
+Yang sudah ditambahkan di YoloTrips: **View trip** menuju halaman detail, lokasi dan peta area, ringkasan ukuran grup, kartu contoh **Trip leader & crew**, foto ilustrasi pada hari itinerary, itinerary fleksibel, penjelasan minimum keberangkatan, FAQ, dan CTA ke data traveler. Nama dan bio leader/guide masih dummy; itinerary memakai foto destinasi yang sama sampai crew mengunggah foto aktivitas spesifik. Yang masih perlu diisi sebelum trip nyata:
 
 1. Galeri beberapa foto asli untuk setiap trip dan foto yang sesuai dengan tiap hari; sekarang hanya ada satu cover destinasi contoh.
-2. Profil crew dan tripmates yang sebenarnya: nama, foto, pengalaman, peran, dan bukti/label verifikasi yang valid. Kartu tripmates saat ini adalah data placeholder, bukan daftar booking.
+2. Profil crew yang sebenarnya untuk tiap keberangkatan: nama, foto, pengalaman, peran, dan bukti/label verifikasi yang valid. Traveler roster dapat ditambahkan terpisah nanti jika produk memang ingin memperkenalkan peserta sebelum trip.
 3. Peta rute dengan titik per hari dan titik kumpul; peta saat ini hanya menunjukkan area destinasi.
 4. Rincian harga, inclusions/exclusions, aturan perubahan, pembatalan, dan refund untuk tiap keberangkatan.
 5. Tanya jawab yang benar-benar mengirim pertanyaan ke crew serta menampilkan jawabannya.
