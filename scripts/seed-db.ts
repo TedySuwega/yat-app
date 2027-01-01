@@ -11,9 +11,9 @@ db.exec(CREATE_TABLES_SQL);
 
 const insertDestination = db.prepare(`
   INSERT OR REPLACE INTO destinations (
-    id, title, tagline, description, image_url, rating, reviews_count, price,
+    id, title, tagline, location, description, image_url, rating, reviews_count, price,
     tags, vibe, vibe_icon, what_to_bring, highlights, itinerary
-  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 
 const insertOpenTrip = db.prepare(`
@@ -28,6 +28,7 @@ const seedAll = db.transaction(() => {
       dest.id,
       dest.title,
       dest.tagline,
+      dest.location,
       dest.description,
       dest.image,
       dest.rating,

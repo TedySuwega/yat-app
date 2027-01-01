@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS destinations (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL,
   tagline TEXT,
+  location TEXT,
   description TEXT,
   image_url TEXT,
   rating REAL DEFAULT 0,

@@ -4,6 +4,7 @@ export interface DbDestination {
   id: string;
   title: string;
   tagline: string | null;
+  location: string | null;
   description: string | null;
   image_url: string | null;
   rating: number;
@@ -81,6 +82,7 @@ export function mapDestination(row: DbDestination, openTrips: OpenTrip[] = []): 
     id: row.id,
     title: row.title,
     tagline: row.tagline ?? "",
+    location: row.location ?? "",
     description: row.description ?? "",
     image: row.image_url ?? "",
     rating: row.rating,

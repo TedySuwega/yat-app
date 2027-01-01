@@ -13,15 +13,22 @@ import {
   ArrowLeft,
   Luggage,
   Info,
+  MapPin,
+  Users,
 } from "lucide-react";
 import { destinations as fallbackDestinations, type Destination } from "../../data/destinations";
 
 interface DestinationPageProps {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ tripId?: string | string[] }>;
 }
 
-export default function DestinationDetailPage({ params }: DestinationPageProps) {
+export default function DestinationDetailPage({ params, searchParams }: DestinationPageProps) {
   const resolvedParams = use(params);
+  const resolvedSearchParams = use(searchParams);
+  const requestedTripId = Array.isArray(resolvedSearchParams.tripId)
+    ? resolvedSearchParams.tripId[0]
+    : resolvedSearchParams.tripId;
   const router = useRouter();
   const [dest, setDest] = useState<Destination | null>(null);
   const [loading, setLoading] = useState(true);
@@ -34,7 +41,8 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
   useEffect(() => {
     const chooseTrip = (destination: Destination | null) => {
       setDest(destination);
-      const availableTrip = destination?.openTrips.find((trip) => trip.totalSlots - trip.bookedSlots > 0) || destination?.openTrips[0];
+      const requestedTrip = destination?.openTrips.find((trip) => trip.id === requestedTripId);
+      const availableTrip = requestedTrip || destination?.openTrips.find((trip) => trip.totalSlots - trip.bookedSlots > 0) || destination?.openTrips[0];
       setSelectedTripId(availableTrip?.id ?? "");
     };
 
@@ -57,7 +65,7 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
         chooseTrip(fallback || null);
       })
       .finally(() => setLoading(false));
-  }, [resolvedParams.id]);
+  }, [resolvedParams.id, requestedTripId]);
 
   if (loading) {
     return (
@@ -158,6 +166,21 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
         </div>
       </section>
 
+      <section className="grid grid-cols-1 gap-3 rounded-3xl border border-amber-100 bg-white p-4 shadow-sm sm:grid-cols-3 sm:p-5">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-teal/10 text-brand-teal"><MapPin className="h-5 w-5" /></span>
+          <div><span className="block text-[10px] font-bold uppercase text-gray-400">Location</span><span className="text-sm font-bold text-brand-dark">{dest.location}</span></div>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-orange/10 text-brand-orange"><Calendar className="h-5 w-5" /></span>
+          <div><span className="block text-[10px] font-bold uppercase text-gray-400">Sample route</span><span className="text-sm font-bold text-brand-dark">{dest.itinerary.length} days · adjustable pace</span></div>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-teal/10 text-brand-teal"><Users className="h-5 w-5" /></span>
+          <div><span className="block text-[10px] font-bold uppercase text-gray-400">Group size</span><span className="text-sm font-bold text-brand-dark">{selectedTrip?.minimumSlots ?? 8}–{selectedTrip?.totalSlots ?? 12} travelers</span></div>
+        </div>
+      </section>
+
       {/* Main Details Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left 2 Cols: Details, Packing, Itinerary */}
@@ -184,6 +207,33 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
               </ul>
             </div>
           </div>
+
+          <section className="rounded-3xl border border-amber-100 bg-white p-6 shadow-sm sm:p-8">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-brand-teal">Hosted by YoloTrips</span>
+                <h2 className="mt-1 font-display text-xl font-extrabold text-brand-dark">A small crew goes with you</h2>
+                <p className="mt-2 max-w-xl text-sm leading-relaxed text-gray-600">The trip is designed around a crew lead and a guide co-host, so there is a familiar point of contact while the group gets to know each other.</p>
+              </div>
+              <span className="w-fit rounded-full bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-700">Crew profile details pending</span>
+            </div>
+            <p className="mt-4 border-t border-gray-100 pt-4 text-xs leading-relaxed text-gray-500">Names, photos, experience, and verification details are not published in this demo. Add those before opening a real departure.</p>
+          </section>
+
+          <section className="overflow-hidden rounded-3xl border border-amber-100 bg-white shadow-sm">
+            <div className="p-6 pb-4 sm:p-8 sm:pb-4">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-brand-teal">Location preview</span>
+              <h2 className="mt-1 flex items-center gap-2 font-display text-xl font-extrabold text-brand-dark"><MapPin className="h-5 w-5 text-brand-orange" />{dest.location}</h2>
+              <p className="mt-2 text-xs text-gray-500">Map shows the destination area, not a confirmed day-by-day route or meeting point.</p>
+            </div>
+            <iframe
+              title={`Map preview for ${dest.location}`}
+              src={`https://maps.google.com/maps?q=${encodeURIComponent(dest.location)}&output=embed`}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="h-64 w-full border-0 sm:h-80"
+            />
+          </section>
 
           {/* Interactive Day-by-Day Itinerary Accordion */}
           <div className="bg-white border border-amber-100 rounded-3xl p-6 sm:p-8 flex flex-col gap-6 shadow-sm">
@@ -244,6 +294,34 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
               })}
             </div>
           </div>
+
+          <section className="rounded-3xl border border-amber-100 bg-white p-6 shadow-sm sm:p-8">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-brand-orange">Price clarity</span>
+            <h2 className="mt-1 font-display text-xl font-extrabold text-brand-dark">What is included?</h2>
+            <p className="mt-2 text-sm leading-relaxed text-gray-600">This preview does not have a confirmed cost breakdown yet. Before a real reservation, the crew should list what the price covers and what travelers pay separately.</p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-2xl bg-brand-teal/5 p-4"><span className="text-xs font-bold text-brand-dark">Crew needs to confirm</span><p className="mt-1 text-xs leading-relaxed text-gray-600">Event tickets, local transport, accommodation, planned activities, and crew support.</p></div>
+              <div className="rounded-2xl bg-brand-orange/5 p-4"><span className="text-xs font-bold text-brand-dark">Often paid separately</span><p className="mt-1 text-xs leading-relaxed text-gray-600">Meals, personal spending, travel to the meetup, optional activities, and any local fees.</p></div>
+            </div>
+          </section>
+
+          <section className="rounded-3xl border border-amber-100 bg-white p-6 shadow-sm sm:p-8">
+            <h2 className="font-display text-xl font-extrabold text-brand-dark">Before you reserve</h2>
+            <div className="mt-4 divide-y divide-gray-100">
+              <details className="group py-3" open>
+                <summary className="cursor-pointer list-none font-sans text-sm font-bold text-brand-dark">When is the trip confirmed?</summary>
+                <p className="mt-2 text-sm leading-relaxed text-gray-600">Once at least {selectedTrip?.minimumSlots ?? 8} travelers are registered, the crew still needs to confirm the departure, event logistics, and final costs. Reaching the minimum alone does not guarantee a trip.</p>
+              </details>
+              <details className="group py-3">
+                <summary className="cursor-pointer list-none font-sans text-sm font-bold text-brand-dark">Can the itinerary change?</summary>
+                <p className="mt-2 text-sm leading-relaxed text-gray-600">Fixed dates and confirmed tickets stay the priority. Optional stops and meal plans can move with timing, weather, and a group discussion.</p>
+              </details>
+              <details className="group py-3">
+                <summary className="cursor-pointer list-none font-sans text-sm font-bold text-brand-dark">Can I join on my own?</summary>
+                <p className="mt-2 text-sm leading-relaxed text-gray-600">Yes. A traveler can register for one place and meet the rest of the small group on the trip.</p>
+              </details>
+            </div>
+          </section>
 
           {/* Interactive Packing Checklist */}
           <div className="bg-white border border-amber-100 rounded-3xl p-6 sm:p-8 flex flex-col gap-4 shadow-sm">
@@ -374,7 +452,7 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
               }`}
               disabled={isSoldOut}
             >
-              {isSoldOut ? "No sample places" : "Continue to sample booking"}
+              {isSoldOut ? "No sample places" : "Continue to traveler details"}
             </button>
           </div>
 

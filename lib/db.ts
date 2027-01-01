@@ -31,6 +31,11 @@ export function initDbSchemaAndSeeds(db: Database.Database) {
       db.exec("ALTER TABLE open_trips ADD COLUMN minimum_slots INTEGER NOT NULL DEFAULT 8");
     }
 
+    const destinationColumns = db.prepare("PRAGMA table_info(destinations)").all() as Array<{ name: string }>;
+    if (!destinationColumns.some((column) => column.name === "location")) {
+      db.exec("ALTER TABLE destinations ADD COLUMN location TEXT");
+    }
+
     // Keep existing local demo departures aligned with source data. Never rewrite
     // inventory after a non-demo booking has been added.
     const demoBookingIds = new Set(INITIAL_DUMMY_BOOKINGS.map((booking) => booking.id));
@@ -39,6 +44,7 @@ export function initDbSchemaAndSeeds(db: Database.Database) {
     const expectedTrips = destinations.reduce((count, destination) => count + destination.openTrips.length, 0);
     const isDemoDatabase = storedTripCount === expectedTrips && storedBookingIds.every((booking) => demoBookingIds.has(booking.id));
     if (isDemoDatabase) {
+      const syncDemoDestination = db.prepare("UPDATE destinations SET location = ? WHERE id = ?");
       const syncDemoTrip = db.prepare(`
         UPDATE open_trips
         SET minimum_slots = ?, total_slots = ?, booked_slots = MIN(?, MAX(?, (
@@ -48,6 +54,7 @@ export function initDbSchemaAndSeeds(db: Database.Database) {
       `);
       const syncDemoTripsTx = db.transaction(() => {
         for (const destination of destinations) {
+          syncDemoDestination.run(destination.location, destination.id);
           for (const trip of destination.openTrips) {
             syncDemoTrip.run(
               trip.minimumSlots,
@@ -70,9 +77,9 @@ export function initDbSchemaAndSeeds(db: Database.Database) {
     if (!destCountRow || destCountRow.count === 0) {
       const insertDestination = db.prepare(`
         INSERT OR REPLACE INTO destinations (
-          id, title, tagline, description, image_url, rating, reviews_count, price,
+          id, title, tagline, location, description, image_url, rating, reviews_count, price,
           tags, vibe, vibe_icon, what_to_bring, highlights, itinerary
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
 
       const insertOpenTrip = db.prepare(`
@@ -87,6 +94,7 @@ export function initDbSchemaAndSeeds(db: Database.Database) {
             dest.id,
             dest.title,
             dest.tagline,
+            dest.location,
             dest.description,
             dest.image,
             dest.rating,

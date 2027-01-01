@@ -33,6 +33,8 @@ flowchart LR
 4. **Travel preference** — memilih minat perjalanan. Langkah ini membantu crew memahami minat peserta dan jadi bahan obrolan/pengelompokan manual. Pilihan tersebut tidak mengubah destinasi, itinerary, harga, atau mengelompokkan traveler secara otomatis.
 5. **Review** — memeriksa ringkasan, lalu menyimpan pendaftaran contoh. Aplikasi membuat kode demo dan menampilkan ringkasan; ini bukan tiket perjalanan yang dapat dipakai dan tidak mengonfirmasi keberangkatan.
 
+Kartu **View trip** mengarah ke detail lebih dulu; tanggal yang dipilih tetap terbawa ke halaman detail dan form traveler. Halaman detail memberi ringkasan lokasi, crew, peta area, itinerary, transparansi harga yang belum lengkap, dan FAQ sebelum traveler memulai pendaftaran.
+
 ### Yang terjadi saat booking disimpan
 
 - Booking disimpan di SQLite lokal. Untuk development, aplikasi juga punya data fallback jika SQLite tidak dapat dipakai.
@@ -78,6 +80,19 @@ Ping bisa dikirim ulang. Dalam mock mode, pesannya tidak sampai ke traveler mesk
 7. **Bukti pengalaman** — setelah trip berjalan, kumpulkan ulasan yang terverifikasi dan foto dengan persetujuan peserta. Itu membantu membangun kepercayaan tanpa klaim pemasaran yang belum terbukti.
 
 Versi aplikasi saat ini sudah menampilkan aturan grup kecil, fleksibilitas itinerary, dan progres minimum di dashboard. Daftar di atas adalah pekerjaan produk/operasional berikutnya; fitur-fitur tersebut belum otomatis disediakan aplikasi.
+
+### Catatan dari referensi JoinMyTrip
+
+Halaman [contoh trip Thailand JoinMyTrip](https://www.joinmytrip.com/en/trips/-thailands-schuonste-straende--10-13-tage-krabi-koh-tao-koh-phangan--NTZC) membantu menunjukkan bagaimana detail trip dapat menjawab pertanyaan traveler sebelum mereka reserve: siapa leader-nya, seperti apa rutenya, apa yang termasuk, dan bagaimana bertanya. YoloTrips mengadopsi struktur informasinya, bukan menyalin teks atau asetnya.
+
+Yang sudah ditambahkan di YoloTrips: **View trip** menuju halaman detail, lokasi dan peta area, ringkasan ukuran grup, bagian crew, itinerary fleksibel, penjelasan minimum keberangkatan, FAQ, dan CTA ke data traveler. Yang masih perlu diisi sebelum trip nyata:
+
+1. Galeri beberapa foto asli untuk setiap trip; saat ini hanya ada satu foto cover contoh.
+2. Profil crew yang sebenarnya: nama, foto, pengalaman, peran, dan bukti/label verifikasi yang valid.
+3. Peta rute dengan titik per hari dan titik kumpul; peta saat ini hanya menunjukkan area destinasi.
+4. Rincian harga, inclusions/exclusions, aturan perubahan, pembatalan, dan refund untuk tiap keberangkatan.
+5. Tanya jawab yang benar-benar mengirim pertanyaan ke crew serta menampilkan jawabannya.
+6. Reserve live dengan pembayaran/DP, kebijakan pembatalan yang tampil jelas, dan konfirmasi keberangkatan setelah minimum tercapai.
 
 ## Batasan prototipe
 

@@ -345,7 +345,7 @@ export default function HomePage() {
                       <span className="block font-display text-xl font-black text-brand-orange sm:text-2xl">${trip.price}</span>
                     </div>
                     <Link
-                      href={isSoldOut ? "#" : `/book/${trip.destination.id}?tripId=${trip.id}`}
+                      href={isSoldOut ? "#" : `/destination/${trip.destination.id}?tripId=${trip.id}`}
                       aria-disabled={isSoldOut}
                       className={`flex h-14 w-[120px] shrink-0 items-center justify-center whitespace-nowrap rounded-2xl px-3 font-sans text-sm font-extrabold shadow-md transition-colors duration-200 ${
                         isSoldOut

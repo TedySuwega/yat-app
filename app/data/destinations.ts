@@ -19,6 +19,7 @@ export interface Destination {
   id: string;
   title: string;
   tagline: string;
+  location: string;
   description: string;
   image: string;
   rating: number;
@@ -38,6 +39,7 @@ export const destinations: Destination[] = [
     id: "bali-chill",
     title: "Bali Chill Vibes",
     tagline: "Four days between Ubud’s rice terraces, beginner surf, and Uluwatu at sunset.",
+    location: "Bali, Indonesia",
     description: "This sample four-day route pairs an Ubud waterfall walk and Tegalalang visit with a beginner surf session in the south. The final days leave time for the Uluwatu temple and Kecak performance. Surf conditions and site access can vary, so confirm the operator’s plan before booking.",
     image: "/images/destinations/chill/bali-chill.jpg",
     rating: 4.9,
@@ -109,6 +111,7 @@ export const destinations: Destination[] = [
     id: "labuan-bajo",
     title: "Labuan Bajo Sailing",
     tagline: "A four-day boat route through Komodo National Park, starting in Labuan Bajo.",
+    location: "Labuan Bajo & Komodo National Park, Indonesia",
     description: "The sample route visits Kelor and Padar islands, Pink Beach, Komodo Island, and Manta Point before returning to Labuan Bajo. It includes early starts and time on the water. Wildlife sightings and sea conditions are not guaranteed; check the boat, cabin, and park-fee details with the operator.",
     image: "/images/destinations/adventure/labuan-bajo.jpg",
     rating: 4.8,
@@ -180,6 +183,7 @@ export const destinations: Destination[] = [
     id: "bromo-sunrise",
     title: "Mount Bromo Sunrise",
     tagline: "A pre-dawn jeep ride, sunrise viewpoint, and walk across Bromo’s Sea of Sand.",
+    location: "Mount Bromo, East Java, Indonesia",
     description: "This sample route starts in the early hours for a jeep transfer to a Bromo sunrise viewpoint, then crosses the Sea of Sand to the crater stairs. The highland mornings are cold and dusty, and access can change with weather or volcanic activity. Confirm the pickup city and current park access before travel.",
     image: "/images/destinations/adventure/bromo-sunrise.jpg",
     rating: 4.7,
@@ -251,6 +255,7 @@ export const destinations: Destination[] = [
     id: "yogyakarta-culture",
     title: "Yogyakarta Cultural Stroll",
     tagline: "Borobudur, Prambanan, a batik workshop, and an evening around Malioboro.",
+    location: "Yogyakarta, Indonesia",
     description: "The sample four-day Jogja route combines visits to Borobudur and Prambanan with a batik workshop, the Keraton, and Taman Sari. It also leaves time to try gudeg and other local dishes around Malioboro. Temple entry, sunrise access, and workshop availability should be confirmed for your dates.",
     image: "/images/destinations/culture/jogja-culture.jpg",
     rating: 4.8,
@@ -322,6 +327,7 @@ export const destinations: Destination[] = [
     id: "motogp-sepang",
     title: "MotoGP Sepang GP Weekend",
     tagline: "A sample race-weekend itinerary based around Sepang International Circuit.",
+    location: "Sepang International Circuit, Selangor, Malaysia",
     description: "This sample four-day plan is built around practice, qualifying, and race day at Sepang, with time for Kuala Lumpur food stops. Race dates, ticket categories, paddock access, transport, and accommodation depend on the event year and must be confirmed before booking.",
     image: "/images/destinations/sports/motogp-sepang.jpg",
     rating: 4.9,
@@ -393,6 +399,7 @@ export const destinations: Destination[] = [
     id: "motogp-mandalika",
     title: "MotoGP Mandalika GP Weekend",
     tagline: "A sample race-weekend itinerary near Lombok’s Mandalika circuit.",
+    location: "Mandalika International Street Circuit, Lombok, Indonesia",
     description: "This sample four-day plan combines the Mandalika race weekend with time around Kuta Lombok. Race dates, ticket categories, circuit transfers, and accommodation vary by event year; confirm what is included with the operator before booking.",
     image: "/images/destinations/sports/motogp-mandalika.jpg",
     rating: 4.8,

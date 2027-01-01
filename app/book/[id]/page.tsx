@@ -204,7 +204,7 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
       {!isSuccess && (
         <div className="mb-6">
           <Link
-            href={`/destination/${dest.id}`}
+            href={`/destination/${dest.id}?tripId=${trip.id}`}
             className="inline-flex items-center gap-1.5 font-sans font-bold text-sm text-gray-500 hover:text-brand-orange transition-colors"
           >
             <ArrowLeft className="w-4 h-4" /> Back to details
