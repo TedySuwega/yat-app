@@ -18,6 +18,15 @@ import {
 } from "lucide-react";
 import { destinations as fallbackDestinations, type Destination } from "../../data/destinations";
 
+const sampleTripmates = [
+  { name: "Dina", initials: "DI", note: "Traveling solo" },
+  { name: "Rafi", initials: "RA", note: "Here for the food" },
+  { name: "Maya", initials: "MA", note: "First group trip" },
+  { name: "Ardi", initials: "AR", note: "Likes a flexible plan" },
+  { name: "Nisa", initials: "NI", note: "Culture and local spots" },
+  { name: "Bayu", initials: "BA", note: "Ready to meet the crew" },
+];
+
 interface DestinationPageProps {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ tripId?: string | string[] }>;
@@ -220,6 +229,28 @@ export default function DestinationDetailPage({ params, searchParams }: Destinat
             <p className="mt-4 border-t border-gray-100 pt-4 text-xs leading-relaxed text-gray-500">Names, photos, experience, and verification details are not published in this demo. Add those before opening a real departure.</p>
           </section>
 
+          <section className="rounded-3xl border border-amber-100 bg-white p-6 shadow-sm sm:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-brand-teal">Meet the group</span>
+                <h2 className="mt-1 font-display text-xl font-extrabold text-brand-dark">Your tripmates</h2>
+              </div>
+              <span className="rounded-full bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-700">Sample profiles · demo</span>
+            </div>
+            <p className="mt-2 text-sm leading-relaxed text-gray-600">A preview of the kind of traveler introductions this page can show. These names and profiles are placeholders, not confirmed bookings.</p>
+            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {sampleTripmates.map((traveler, index) => (
+                <article key={traveler.initials} className="rounded-2xl border border-gray-100 bg-gray-50/70 p-3 sm:p-4">
+                  <div className={`flex h-11 w-11 items-center justify-center rounded-full font-display text-sm font-extrabold ${index % 3 === 0 ? "bg-brand-teal/15 text-brand-teal" : index % 3 === 1 ? "bg-brand-orange/15 text-brand-orange" : "bg-violet-100 text-violet-700"}`} aria-label={`Sample avatar for ${traveler.name}`}>
+                    {traveler.initials}
+                  </div>
+                  <h3 className="mt-3 font-display text-sm font-bold text-brand-dark">{traveler.name}</h3>
+                  <p className="mt-0.5 text-xs text-gray-500">{traveler.note}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+
           <section className="overflow-hidden rounded-3xl border border-amber-100 bg-white shadow-sm">
             <div className="p-6 pb-4 sm:p-8 sm:pb-4">
               <span className="text-[10px] font-bold uppercase tracking-wider text-brand-teal">Location preview</span>
@@ -286,7 +317,17 @@ export default function DestinationDetailPage({ params, searchParams }: Destinat
 
                     {isOpen && (
                       <div className="px-5 pb-5 pt-1 pl-[3.25rem] text-sm font-sans text-gray-600 leading-relaxed animate-pop">
+                        <div className="relative mb-3 h-44 overflow-hidden rounded-xl sm:h-56">
+                          <Image
+                            src={dayItem.image || dest.image}
+                            alt={dayItem.imageAlt || `Sample destination photo for ${dayItem.title}`}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 640px"
+                            className="object-cover"
+                          />
+                        </div>
                         <p>{dayItem.details}</p>
+                        <p className="mt-2 text-[11px] font-medium text-gray-400">Illustrative destination photo · day-specific photos can be added for real trips.</p>
                       </div>
                     )}
                   </div>

@@ -2,6 +2,8 @@ export interface ItineraryItem {
   day: number;
   title: string;
   details: string;
+  image?: string;
+  imageAlt?: string;
 }
 
 export interface OpenTrip {
