@@ -10,6 +10,7 @@ export interface OpenTrip {
   endDate: string;   // e.g., "14 Oct"
   year: string;      // e.g., "2026"
   price: number;
+  minimumSlots: number;
   totalSlots: number;
   bookedSlots: number;
 }
@@ -89,6 +90,7 @@ export const destinations: Destination[] = [
         year: "2026",
         price: 349,
         totalSlots: 12,
+        minimumSlots: 8,
         bookedSlots: 8
       },
       {
@@ -98,6 +100,7 @@ export const destinations: Destination[] = [
         year: "2026",
         price: 349,
         totalSlots: 12,
+        minimumSlots: 8,
         bookedSlots: 4
       }
     ]
@@ -157,7 +160,8 @@ export const destinations: Destination[] = [
         endDate: "21 Oct",
         year: "2026",
         price: 549,
-        totalSlots: 10,
+        totalSlots: 12,
+        minimumSlots: 8,
         bookedSlots: 8
       },
       {
@@ -166,7 +170,8 @@ export const destinations: Destination[] = [
         endDate: "15 Nov",
         year: "2026",
         price: 549,
-        totalSlots: 10,
+        totalSlots: 12,
+        minimumSlots: 8,
         bookedSlots: 3
       }
     ]
@@ -226,7 +231,8 @@ export const destinations: Destination[] = [
         endDate: "05 Nov",
         year: "2026",
         price: 219,
-        totalSlots: 15,
+        totalSlots: 12,
+        minimumSlots: 8,
         bookedSlots: 7
       },
       {
@@ -235,7 +241,8 @@ export const destinations: Destination[] = [
         endDate: "07 Dec",
         year: "2026",
         price: 219,
-        totalSlots: 15,
+        totalSlots: 12,
+        minimumSlots: 8,
         bookedSlots: 10
       }
     ]
@@ -295,7 +302,8 @@ export const destinations: Destination[] = [
         endDate: "15 Nov",
         year: "2026",
         price: 179,
-        totalSlots: 16,
+        totalSlots: 12,
+        minimumSlots: 8,
         bookedSlots: 6
       },
       {
@@ -304,8 +312,9 @@ export const destinations: Destination[] = [
         endDate: "21 Dec",
         year: "2026",
         price: 179,
-        totalSlots: 16,
-        bookedSlots: 12
+        totalSlots: 12,
+        minimumSlots: 8,
+        bookedSlots: 9
       }
     ]
   },
@@ -364,7 +373,8 @@ export const destinations: Destination[] = [
         endDate: "27 Oct",
         year: "2026",
         price: 499,
-        totalSlots: 20,
+        totalSlots: 12,
+        minimumSlots: 8,
         bookedSlots: 11
       },
       {
@@ -373,7 +383,8 @@ export const destinations: Destination[] = [
         endDate: "10 Nov",
         year: "2026",
         price: 499,
-        totalSlots: 20,
+        totalSlots: 12,
+        minimumSlots: 8,
         bookedSlots: 5
       }
     ]
@@ -433,8 +444,9 @@ export const destinations: Destination[] = [
         endDate: "20 Oct",
         year: "2026",
         price: 449,
-        totalSlots: 24,
-        bookedSlots: 16
+        totalSlots: 12,
+        minimumSlots: 8,
+        bookedSlots: 10
       },
       {
         id: "mandalika-oct-31",
@@ -442,7 +454,8 @@ export const destinations: Destination[] = [
         endDate: "03 Nov",
         year: "2026",
         price: 449,
-        totalSlots: 24,
+        totalSlots: 12,
+        minimumSlots: 8,
         bookedSlots: 8
       }
     ]

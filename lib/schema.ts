@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS open_trips (
   end_date TEXT NOT NULL,
   year TEXT NOT NULL,
   price REAL NOT NULL,
+  minimum_slots INTEGER NOT NULL DEFAULT 8,
   total_slots INTEGER NOT NULL,
   booked_slots INTEGER DEFAULT 0,
   is_active BOOLEAN DEFAULT 1,

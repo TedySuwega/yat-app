@@ -25,6 +25,43 @@ export function initDbSchemaAndSeeds(db: Database.Database) {
     // 1. Create tables
     db.exec(CREATE_TABLES_SQL);
 
+    // Add the trip threshold to databases created before small-group rules existed.
+    const tripColumns = db.prepare("PRAGMA table_info(open_trips)").all() as Array<{ name: string }>;
+    if (!tripColumns.some((column) => column.name === "minimum_slots")) {
+      db.exec("ALTER TABLE open_trips ADD COLUMN minimum_slots INTEGER NOT NULL DEFAULT 8");
+    }
+
+    // Keep existing local demo departures aligned with source data. Never rewrite
+    // inventory after a non-demo booking has been added.
+    const demoBookingIds = new Set(INITIAL_DUMMY_BOOKINGS.map((booking) => booking.id));
+    const storedBookingIds = db.prepare("SELECT id FROM bookings").all() as Array<{ id: string }>;
+    const storedTripCount = (db.prepare("SELECT count(*) AS count FROM open_trips").get() as { count: number }).count;
+    const expectedTrips = destinations.reduce((count, destination) => count + destination.openTrips.length, 0);
+    const isDemoDatabase = storedTripCount === expectedTrips && storedBookingIds.every((booking) => demoBookingIds.has(booking.id));
+    if (isDemoDatabase) {
+      const syncDemoTrip = db.prepare(`
+        UPDATE open_trips
+        SET minimum_slots = ?, total_slots = ?, booked_slots = MIN(?, MAX(?, (
+          SELECT COALESCE(SUM(seats), 0) FROM bookings WHERE trip_id = open_trips.id
+        )))
+        WHERE id = ?
+      `);
+      const syncDemoTripsTx = db.transaction(() => {
+        for (const destination of destinations) {
+          for (const trip of destination.openTrips) {
+            syncDemoTrip.run(
+              trip.minimumSlots,
+              trip.totalSlots,
+              trip.totalSlots,
+              trip.bookedSlots,
+              trip.id
+            );
+          }
+        }
+      });
+      syncDemoTripsTx();
+    }
+
     // 2. Check and seed destinations & trips
     const destCountRow = db
       .prepare("SELECT count(*) as count FROM destinations")
@@ -40,8 +77,8 @@ export function initDbSchemaAndSeeds(db: Database.Database) {
 
       const insertOpenTrip = db.prepare(`
         INSERT OR REPLACE INTO open_trips (
-          id, destination_id, start_date, end_date, year, price, total_slots, booked_slots, is_active
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+          id, destination_id, start_date, end_date, year, price, minimum_slots, total_slots, booked_slots, is_active
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
       `);
 
       const seedDestinationsTx = db.transaction(() => {
@@ -71,6 +108,7 @@ export function initDbSchemaAndSeeds(db: Database.Database) {
               trip.endDate,
               trip.year,
               trip.price,
+              trip.minimumSlots,
               trip.totalSlots,
               trip.bookedSlots
             );

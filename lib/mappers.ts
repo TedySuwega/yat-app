@@ -25,6 +25,7 @@ export interface DbOpenTrip {
   end_date: string;
   year: string;
   price: number;
+  minimum_slots: number;
   total_slots: number;
   booked_slots: number;
   is_active: number;
@@ -69,6 +70,7 @@ export function mapOpenTrip(row: DbOpenTrip): OpenTrip {
     endDate: row.end_date,
     year: row.year,
     price: row.price,
+    minimumSlots: row.minimum_slots,
     totalSlots: row.total_slots,
     bookedSlots: row.booked_slots,
   };

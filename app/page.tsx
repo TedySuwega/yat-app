@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Search, Compass, MapPin, Star, Calendar, Users, ArrowRight } from "lucide-react";
-import { destinations as fallbackDestinations, type Destination } from "./data/destinations";
+import { destinations as fallbackDestinations, type Destination, type OpenTrip } from "./data/destinations";
 
 export default function HomePage() {
   const [destinations, setDestinations] = useState<Destination[]>([]);
@@ -55,7 +55,7 @@ export default function HomePage() {
 
   // All open trips from filtered destinations
   const openTripsList = useMemo(() => {
-    const list: any[] = [];
+    const list: Array<OpenTrip & { destination: Destination }> = [];
     filteredDestinations.forEach((dest) => {
       dest.openTrips.forEach((trip) => {
         list.push({
@@ -241,7 +241,7 @@ export default function HomePage() {
             📅 Sample Trip Dates
           </h2>
           <p className="text-gray-500 font-sans text-sm mt-1">
-            Dates and place counts below are sample data. Open a trip to review the example booking flow.
+            Crew-led trips keep the group between 8 and 12 travelers. Counts and dates here are sample data; open a trip to review the example registration flow.
           </p>
         </div>
 
@@ -255,6 +255,7 @@ export default function HomePage() {
               const slotsLeft = trip.totalSlots - trip.bookedSlots;
               const percentBooked = (trip.bookedSlots / trip.totalSlots) * 100;
               const isSoldOut = slotsLeft <= 0;
+              const participantsNeeded = Math.max(0, trip.minimumSlots - trip.bookedSlots);
 
               return (
                 <div
@@ -304,10 +305,10 @@ export default function HomePage() {
                   <div className="flex min-w-0 flex-col gap-2 sm:col-span-2 lg:col-span-1">
                     <div className="flex items-center justify-between gap-3 font-sans text-xs">
                       <span className="flex items-center gap-1 whitespace-nowrap font-medium text-gray-400">
-                        <Users className="w-3.5 h-3.5" /> Sample availability
+                        <Users className="w-3.5 h-3.5" /> Small-group size
                       </span>
                       <span className={`text-right font-bold ${isSoldOut ? "text-red-500" : "text-brand-teal"}`}>
-                        {isSoldOut ? "No sample places" : `${slotsLeft} of ${trip.totalSlots} sample places`}
+                        {`${trip.bookedSlots} / ${trip.totalSlots} sample places`}
                       </span>
                     </div>
                     {/* Progress Bar */}
@@ -330,6 +331,11 @@ export default function HomePage() {
                         style={{ width: `${Math.max(0, Math.min(100, percentBooked))}%` }}
                       />
                     </div>
+                    <p className="font-sans text-[11px] text-gray-500">
+                      {participantsNeeded > 0
+                        ? `${participantsNeeded} more to reach the ${trip.minimumSlots}-traveler minimum`
+                        : `Minimum reached · up to ${trip.totalSlots} travelers`}
+                    </p>
                   </div>
 
                   {/* Pricing and Action */}

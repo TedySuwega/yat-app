@@ -7,8 +7,6 @@ import {
   Mail,
   Phone,
   Users,
-  Compass,
-  Calendar,
   CheckCircle,
   ArrowRight,
   ArrowLeft,
@@ -227,7 +225,7 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
               <span className="text-brand-teal font-sans font-bold text-xs uppercase tracking-widest">Demo booking recorded</span>
               <h2 className="font-display font-black text-2xl sm:text-4xl text-brand-dark mt-1">Your sample booking is saved</h2>
               <p className="text-gray-500 font-sans text-sm mt-2 max-w-md mx-auto">
-                The demo saved {seats} {seats === 1 ? "place" : "places"} for {dest.title}. No payment was collected. Confirm the trip details with the operator before making travel plans.
+                This demo recorded {seats} {seats === 1 ? "place" : "places"} for {dest.title}. A real departure would need at least {trip.minimumSlots} travelers and is capped at {trip.totalSlots}; the crew confirms the trip and final itinerary. No payment was collected.
               </p>
             </div>
 
@@ -283,7 +281,7 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
                     <p className="font-bold text-brand-dark flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5 text-brand-teal shrink-0" /> Demo booking code
                   </p>
-                  <p className="mt-1 leading-snug">Not a travel ticket. Payment was not collected.</p>
+                  <p className="mt-1 leading-snug">Not a ticket or departure confirmation. No payment was collected.</p>
                 </div>
                 <div className="w-16 h-16 bg-white border border-amber-200/60 rounded-xl p-1.5 flex items-center justify-center shrink-0">
                   <QrCode className="w-full h-full text-brand-dark" />

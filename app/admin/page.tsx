@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import Link from "next/link";
 import {
   Users,
   DollarSign,
@@ -16,7 +15,6 @@ import {
   ExternalLink,
   LogOut,
   Upload,
-  Image as ImageIcon,
   Copy,
   Check,
   Send,
@@ -41,6 +39,18 @@ interface Booking {
   status: string;
 }
 
+interface Departure {
+  id: string;
+  startDate: string;
+  endDate: string;
+  year: string;
+  price: number;
+  minimumSlots: number;
+  totalSlots: number;
+  bookedSlots: number;
+  destination: { title: string } | null;
+}
+
 interface UploadedMedia {
   url: string;
   filename: string;
@@ -53,8 +63,9 @@ interface UploadedMedia {
 
 export default function AdminPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"bookings" | "media">("bookings");
+  const [activeTab, setActiveTab] = useState<"bookings" | "departures" | "media">("bookings");
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [departures, setDepartures] = useState<Departure[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterDest, setFilterDest] = useState("All");
@@ -111,6 +122,18 @@ export default function AdminPage() {
     }
   };
 
+  const loadDepartures = async () => {
+    try {
+      const res = await fetch("/api/trips");
+      if (res.ok) {
+        const data = await res.json();
+        setDepartures(Array.isArray(data) ? data : []);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   const handleLogout = async () => {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
@@ -122,8 +145,31 @@ export default function AdminPage() {
   };
 
   useEffect(() => {
-    loadBookings();
-  }, []);
+    let active = true;
+    const loadDashboard = async () => {
+      try {
+        const [bookingRes, tripRes] = await Promise.all([fetch("/api/bookings"), fetch("/api/trips")]);
+        if (bookingRes.status === 401) {
+          router.push("/login?from=/admin");
+          return;
+        }
+        if (bookingRes.ok) {
+          const data = await bookingRes.json();
+          if (active) setBookings(Array.isArray(data) ? data : []);
+        }
+        if (tripRes.ok) {
+          const data = await tripRes.json();
+          if (active) setDepartures(Array.isArray(data) ? data : []);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void loadDashboard();
+    return () => { active = false; };
+  }, [router]);
 
   // WhatsApp Automated Ping via Fonnte API
   const handleAutomatedPing = async (id: string) => {
@@ -254,8 +300,8 @@ export default function AdminPage() {
       setPreviewUrl(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
       showNotice("Image optimized with Sharp (1200x800 WebP) and uploaded!");
-    } catch (err: any) {
-      setUploadError(err.message || "Network error while uploading image");
+    } catch (err: unknown) {
+      setUploadError(err instanceof Error ? err.message : "Network error while uploading image");
     } finally {
       setUploading(false);
     }
@@ -352,7 +398,7 @@ export default function AdminPage() {
 
         <div className="flex items-center gap-2">
           <button
-            onClick={loadBookings}
+            onClick={() => { loadBookings(); loadDepartures(); }}
             className="px-4 py-2 border border-gray-200 hover:bg-gray-50 text-gray-600 font-sans font-bold text-xs rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Refresh
@@ -377,6 +423,16 @@ export default function AdminPage() {
           }`}
         >
           <Ticket className="w-4 h-4" /> Bookings & Registrations ({bookings.length})
+        </button>
+        <button
+          onClick={() => setActiveTab("departures")}
+          className={`px-5 py-2.5 rounded-2xl font-sans font-bold text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer ${
+            activeTab === "departures"
+              ? "bg-brand-teal text-white shadow-md shadow-brand-teal/20"
+              : "text-gray-500 hover:bg-gray-100"
+          }`}
+        >
+          <Compass className="w-4 h-4" /> Trip readiness ({departures.length})
         </button>
         <button
           onClick={() => setActiveTab("media")}
@@ -702,6 +758,44 @@ export default function AdminPage() {
       )}
 
       {/* ────────────────── TAB 2: MEDIA MANAGER (SHARP) ────────────────── */}
+      {activeTab === "departures" && (
+        <section className="flex flex-col gap-5">
+          <div>
+            <h2 className="font-display text-xl font-extrabold text-brand-dark">Small-group departure readiness</h2>
+            <p className="mt-1 text-sm text-gray-500">Registrations can come in before a trip is viable. Review the 8-person minimum, then confirm the group and final flexible itinerary with travelers yourself.</p>
+          </div>
+          <div className="grid gap-4">
+            {departures.map((trip) => {
+              const needed = Math.max(0, trip.minimumSlots - trip.bookedSlots);
+              const full = trip.bookedSlots >= trip.totalSlots;
+              const ready = needed === 0;
+              const percent = Math.min(100, (trip.bookedSlots / trip.minimumSlots) * 100);
+              return (
+                <article key={trip.id} className="rounded-3xl border border-amber-100 bg-white p-5 shadow-sm sm:p-6">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <h3 className="font-display text-lg font-extrabold text-brand-dark">{trip.destination?.title ?? "Trip"}</h3>
+                      <p className="mt-1 text-xs text-gray-500">{trip.startDate} – {trip.endDate}, {trip.year} · ${trip.price} sample price</p>
+                    </div>
+                    <span className={`w-fit rounded-full px-3 py-1.5 text-xs font-bold ${full ? "bg-red-50 text-red-600" : ready ? "bg-brand-teal/10 text-brand-teal" : "bg-amber-50 text-amber-700"}`}>
+                      {full ? "At capacity" : ready ? "Minimum reached · crew confirmation needed" : `${needed} more to reach minimum`}
+                    </span>
+                  </div>
+                  <div className="mt-5 flex items-center justify-between text-xs font-semibold text-gray-500">
+                    <span>{trip.bookedSlots} of {trip.minimumSlots} minimum travelers</span>
+                    <span>Capacity {trip.totalSlots}</span>
+                  </div>
+                  <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-brand-sand-dark" role="progressbar" aria-label={`Sample participant progress for ${trip.destination?.title ?? "trip"}`} aria-valuemin={0} aria-valuemax={trip.minimumSlots} aria-valuenow={Math.min(trip.bookedSlots, trip.minimumSlots)}>
+                    <div className="h-full rounded-full bg-brand-teal transition-all" style={{ width: `${percent}%` }} />
+                  </div>
+                  <p className="mt-3 text-xs leading-relaxed text-gray-500">Readiness is based on sample place counts. It does not confirm tickets, transport, payment, or a departure.</p>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {activeTab === "media" && (
         <section className="flex flex-col gap-8 animate-fade-in">
           {/* Upload Box Card */}

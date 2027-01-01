@@ -18,8 +18,8 @@ const insertDestination = db.prepare(`
 
 const insertOpenTrip = db.prepare(`
   INSERT OR REPLACE INTO open_trips (
-    id, destination_id, start_date, end_date, year, price, total_slots, booked_slots, is_active
-  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+    id, destination_id, start_date, end_date, year, price, minimum_slots, total_slots, booked_slots, is_active
+  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
 `);
 
 const seedAll = db.transaction(() => {
@@ -49,6 +49,7 @@ const seedAll = db.transaction(() => {
         trip.endDate,
         trip.year,
         trip.price,
+        trip.minimumSlots,
         trip.totalSlots,
         trip.bookedSlots
       );

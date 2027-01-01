@@ -6,7 +6,9 @@ YoloTrips adalah prototipe web untuk menjelajahi contoh perjalanan kelompok keci
 
 ## Gambaran bisnis
 
-Konsep yang dimodelkan adalah open trip: beberapa traveler mendaftar pada keberangkatan yang sama, lalu crew mengelola daftar peserta dan menghubungi mereka untuk koordinasi. Traveler memakai halaman depan untuk membandingkan tujuan dan jadwal. Admin memakai dashboard untuk menangani pendaftaran setelah masuk.
+Konsep yang dimodelkan adalah **open trip yang dipimpin crew YoloTrips dalam grup kecil**. Seseorang bisa mendaftar sendiri atau bersama teman; targetnya 8 traveler agar trip layak dijalankan dan kapasitasnya maksimal 12. Nilai utamanya adalah pergi bersama crew yang dikenal, bertemu orang baru dalam grup yang tetap kecil, dan punya ruang untuk menyesuaikan aktivitas.
+
+Itinerary sebaiknya punya dua lapis: **anchor tetap** (tanggal, tiket/event yang sudah dibeli, dan perpindahan penting) serta **waktu fleksibel** (makan, toko, atau stop opsional). Urutan aktivitas fleksibel dapat berubah bila agenda sebelumnya molor, cuaca berubah, atau grup sepakat memilih opsi lain. Rute di aplikasi masih contoh; crew perlu menyepakati versi final dengan peserta sebelum keberangkatan.
 
 Saat ini aplikasi adalah prototipe alur tersebut. Belum ada katalog penawaran yang terhubung ke operator, inventaris tempat secara langsung, atau pembayaran yang diselesaikan di checkout.
 
@@ -26,15 +28,15 @@ flowchart LR
 ## Alur traveler
 
 1. **Homepage (`/`)** — mencari destinasi, memfilter berdasarkan minat, dan melihat contoh jadwal, harga, serta ketersediaan.
-2. **Detail destinasi (`/destination/[id]`)** — membaca ringkasan rute, highlight, itinerary, dan checklist barang; lalu memilih salah satu jadwal contoh.
+2. **Detail destinasi (`/destination/[id]`)** — membaca ringkasan rute, highlight, itinerary, dan checklist barang; lalu memilih salah satu jadwal contoh. Setiap trip menampilkan minimum 8 dan kapasitas 12.
 3. **Booking (`/book/[id]`)** — mengisi nama, email, WhatsApp, dan jumlah traveler.
-4. **Travel preference** — memilih minat perjalanan. Pilihan ini disimpan pada booking dan terlihat admin. Pilihan tersebut tidak mengubah destinasi, itinerary, harga, atau mengelompokkan traveler secara otomatis.
-5. **Review** — memeriksa ringkasan, lalu menyimpan booking contoh. Aplikasi membuat kode demo dan menampilkan ringkasan; ini bukan tiket perjalanan yang dapat dipakai.
+4. **Travel preference** — memilih minat perjalanan. Langkah ini membantu crew memahami minat peserta dan jadi bahan obrolan/pengelompokan manual. Pilihan tersebut tidak mengubah destinasi, itinerary, harga, atau mengelompokkan traveler secara otomatis.
+5. **Review** — memeriksa ringkasan, lalu menyimpan pendaftaran contoh. Aplikasi membuat kode demo dan menampilkan ringkasan; ini bukan tiket perjalanan yang dapat dipakai dan tidak mengonfirmasi keberangkatan.
 
 ### Yang terjadi saat booking disimpan
 
 - Booking disimpan di SQLite lokal. Untuk development, aplikasi juga punya data fallback jika SQLite tidak dapat dipakai.
-- Jumlah tempat pada jadwal dikurangi sesuai jumlah traveler.
+- Jumlah tempat pada jadwal dikurangi sesuai jumlah traveler. Pendaftaran dibuka sebelum minimum tercapai; trip belum layak dianggap siap sampai 8 tempat terisi.
 - Endpoint pembayaran Midtrans dipanggil, tetapi halaman booking saat ini tidak mengarahkan traveler ke checkout atau memverifikasi pembayaran. **Tidak ada pembayaran yang dikumpulkan oleh flow ini.**
 - Email memakai log mock jika `RESEND_API_KEY` tidak tersedia. WhatsApp dikirim kemudian oleh admin, bukan otomatis saat traveler mengisi form.
 
@@ -45,6 +47,7 @@ Admin membuka `/admin`. Jika belum login, aplikasi mengarahkan ke `/login`. Admi
 | Bagian dashboard | Fungsi |
 | --- | --- |
 | **Bookings & Registrations** | Melihat booking, kontak traveler, tujuan, tanggal, jumlah orang, preferensi, dan status. Data awal di database development berisi booking contoh. |
+| **Trip readiness** | Membandingkan jumlah tempat contoh dengan minimum 8 dan kapasitas 12. Ini indikator untuk keputusan crew, bukan konfirmasi trip otomatis. |
 | **Search dan filter** | Mencari booking berdasarkan nama, email, atau kode; memfilter tujuan dan status. |
 | **Awaiting / Pinged** | `Awaiting` berarti booking tersimpan dan menunggu tindak lanjut crew. `Pinged` berarti admin sudah menjalankan aksi ping. Status database-nya adalah `confirmed` dan `pinged`. |
 | **Auto Ping WA** | Mengirim pesan melalui Fonnte bila token tersedia. Tanpa token, aplikasi hanya menulis simulasi ke log server; status UI tetap dapat berubah menjadi `Pinged`. |
@@ -62,7 +65,19 @@ Traveler menyimpan booking
         └── admin membatalkan → booking dihapus dan tempat dikembalikan
 ```
 
-Ping bisa dikirim ulang. Dalam mock mode, pesannya tidak sampai ke traveler meskipun UI menandai aksi ping.
+Ping bisa dikirim ulang. Dalam mock mode, pesannya tidak sampai ke traveler meskipun UI menandai aksi ping. Mencapai 8 pendaftar juga belum otomatis mengonfirmasi keberangkatan; crew tetap perlu mengecek kesiapan event, biaya, dan logistik.
+
+## Kesenjangan bisnis yang perlu ditutup sebelum trip sungguhan
+
+1. **Identitas dan kepercayaan crew** — tampilkan nama, foto, pengalaman yang relevan, peran masing-masing, cara menghubungi crew, serta siapa yang bertanggung jawab selama perjalanan.
+2. **Aturan minimum peserta** — tentukan batas waktu mencapai 8 orang, kapan keputusan jadi/jalan dibuat, bagaimana pembatalan dan pengembalian dana jika minimum tidak tercapai, serta bagaimana menangani peserta yang batal.
+3. **Penawaran yang jelas** — rincikan harga final, apa yang termasuk/tidak termasuk, mata uang, tiket event, akomodasi, transport, dan biaya tambahan sebelum menerima pembayaran.
+4. **Itinerary dan perubahan** — tandai komitmen tetap dan aktivitas fleksibel, siapa yang memutuskan perubahan, serta cara menyampaikan perubahan ke semua peserta.
+5. **Operasi grup** — sediakan grup komunikasi, titik kumpul, kontak darurat, informasi keselamatan, kebutuhan khusus, dan alur eskalasi saat ada masalah.
+6. **Transaksi dan data live** — sambungkan pembayaran dan refund, hindari overselling saat dua orang booking bersamaan, dan jangan tampilkan angka contoh sebagai ketersediaan nyata.
+7. **Bukti pengalaman** — setelah trip berjalan, kumpulkan ulasan yang terverifikasi dan foto dengan persetujuan peserta. Itu membantu membangun kepercayaan tanpa klaim pemasaran yang belum terbukti.
+
+Versi aplikasi saat ini sudah menampilkan aturan grup kecil, fleksibilitas itinerary, dan progres minimum di dashboard. Daftar di atas adalah pekerjaan produk/operasional berikutnya; fitur-fitur tersebut belum otomatis disediakan aplikasi.
 
 ## Batasan prototipe
 

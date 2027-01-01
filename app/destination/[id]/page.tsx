@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  MapPin,
   Star,
   Check,
   ChevronDown,
@@ -33,6 +32,12 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
   const [selectedTripId, setSelectedTripId] = useState<string>("");
 
   useEffect(() => {
+    const chooseTrip = (destination: Destination | null) => {
+      setDest(destination);
+      const availableTrip = destination?.openTrips.find((trip) => trip.totalSlots - trip.bookedSlots > 0) || destination?.openTrips[0];
+      setSelectedTripId(availableTrip?.id ?? "");
+    };
+
     fetch(`/api/destinations/${resolvedParams.id}`)
       .then((res) => {
         if (res.ok) return res.json();
@@ -40,27 +45,19 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
       })
       .then((data) => {
         if (data && data.id) {
-          setDest(data);
+          chooseTrip(data);
         } else {
           const fallback = fallbackDestinations.find((d) => d.id === resolvedParams.id);
-          setDest(fallback || null);
+          chooseTrip(fallback || null);
         }
       })
       .catch((err) => {
         console.warn("Using fallback destination on client:", err);
         const fallback = fallbackDestinations.find((d) => d.id === resolvedParams.id);
-        setDest(fallback || null);
+        chooseTrip(fallback || null);
       })
       .finally(() => setLoading(false));
   }, [resolvedParams.id]);
-
-  useEffect(() => {
-    if (dest && dest.openTrips.length > 0 && !selectedTripId) {
-      const availableTrip =
-        dest.openTrips.find((t) => t.totalSlots - t.bookedSlots > 0) || dest.openTrips[0];
-      setSelectedTripId(availableTrip.id);
-    }
-  }, [dest, selectedTripId]);
 
   if (loading) {
     return (
@@ -76,7 +73,7 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
         <span className="text-4xl">🏝️</span>
         <h2 className="font-display font-extrabold text-2xl text-brand-dark">Destination not found</h2>
         <p className="text-sm font-sans text-gray-500 max-w-sm">
-          Oops, this destination doesn't seem to exist in our travel guides. Let's find you another epic spot!
+          Oops, this destination doesn&apos;t seem to exist in our travel guides. Let&apos;s find you another epic spot!
         </p>
         <Link
           href="/"
@@ -194,7 +191,18 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
               <h2 className="font-display font-extrabold text-xl sm:text-2xl text-brand-dark flex items-center gap-2">
                 🗺️ Day-by-Day Itinerary
               </h2>
-              <p className="text-xs font-sans text-gray-400 mt-1">Click a day to expand details and activities!</p>
+              <p className="text-xs font-sans text-gray-500 mt-1">A route outline, not a minute-by-minute schedule. Crew may swap non-essential stops when timing, weather, or the group calls for it.</p>
+            </div>
+
+            <div className="grid gap-3 rounded-2xl border border-brand-teal/20 bg-brand-teal/5 p-4 sm:grid-cols-2">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wide text-brand-teal">Fixed anchors</span>
+                <p className="mt-1 text-xs leading-relaxed text-gray-600">Travel dates and any confirmed event or ticket commitments stay the priority.</p>
+              </div>
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wide text-brand-orange">Flexible time</span>
+                <p className="mt-1 text-xs leading-relaxed text-gray-600">Meals, shops, and optional stops can move with the day and the crew’s discussion.</p>
+              </div>
             </div>
 
             <div className="flex flex-col gap-3">
@@ -243,7 +251,7 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
               <Luggage className="w-5.5 h-5.5 text-brand-orange" /> Interactive Packing Checklist
             </h2>
             <p className="text-xs font-sans text-gray-400">
-              Prepare for the trip! Mark items you've already packed, so you don't forget anything.
+              Prepare for the trip! Mark items you&apos;ve already packed, so you don&apos;t forget anything.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
@@ -320,6 +328,11 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
                         <span className="text-[10px] text-gray-400 font-sans mt-0.5">
                           ${trip.price} USD per traveler
                         </span>
+                        <span className="text-[10px] text-gray-500 font-sans mt-1">
+                          {trip.bookedSlots >= trip.minimumSlots
+                            ? `Minimum ${trip.minimumSlots} reached · max ${trip.totalSlots}`
+                            : `${trip.minimumSlots - trip.bookedSlots} more to reach minimum ${trip.minimumSlots} · max ${trip.totalSlots}`}
+                        </span>
                       </div>
                       <span className={`text-[10px] font-sans font-bold px-2 py-0.5 rounded-full ${
                         sold
@@ -368,7 +381,7 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
           {/* Quick Info Box */}
           <div className="p-4 bg-gray-50 border border-gray-200/60 rounded-2xl text-xs font-sans text-gray-500 flex gap-2">
             <Info className="w-4 h-4 text-gray-400 shrink-0 mt-0.5" />
-            <p className="leading-relaxed">Sample itinerary, dates, ratings, prices, and availability. Confirm the route and inclusions with the trip operator before booking travel.</p>
+            <p className="leading-relaxed">Sample dates, prices, ratings, and availability. Trips are crew-led, target at least 8 travelers, and cap at 12. Registration does not confirm departure; the crew should confirm the group and final itinerary before you book transport.</p>
           </div>
         </div>
       </div>
