@@ -36,6 +36,11 @@ export function initDbSchemaAndSeeds(db: Database.Database) {
       db.exec("ALTER TABLE destinations ADD COLUMN location TEXT");
     }
 
+    const bookingColumns = db.prepare("PRAGMA table_info(bookings)").all() as Array<{ name: string }>;
+    if (!bookingColumns.some((column) => column.name === "show_in_roster")) {
+      db.exec("ALTER TABLE bookings ADD COLUMN show_in_roster INTEGER NOT NULL DEFAULT 0");
+    }
+
     // Keep existing local demo departures aligned with source data. Never rewrite
     // inventory after a non-demo booking has been added.
     const demoBookingIds = new Set(INITIAL_DUMMY_BOOKINGS.map((booking) => booking.id));

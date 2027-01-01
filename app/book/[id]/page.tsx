@@ -45,6 +45,7 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
   const [whatsapp, setWhatsapp] = useState("");
   const [seats, setSeats] = useState(1);
   const [selectedVibe, setSelectedVibe] = useState<string>("Chill Explorer");
+  const [showInRoster, setShowInRoster] = useState(false);
 
   // Vibe Options with description and icons
   const vibeOptions = [
@@ -160,6 +161,7 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
           whatsapp,
           seats,
           vibe: selectedVibe,
+          showInRoster,
           totalPrice,
         }),
       });
@@ -424,6 +426,19 @@ export default function BookTripPage({ params, searchParams }: BookPageProps) {
                     </button>
                   </div>
                 </div>
+
+                <label className="flex items-start gap-3 rounded-2xl border border-gray-100 bg-gray-50 p-4 text-sm text-gray-600">
+                  <input
+                    type="checkbox"
+                    checked={showInRoster}
+                    onChange={(event) => setShowInRoster(event.target.checked)}
+                    className="mt-0.5 h-4 w-4 accent-brand-teal"
+                  />
+                  <span>
+                    <span className="block font-bold text-brand-dark">Show my first name in this trip&apos;s traveler list</span>
+                    <span className="mt-1 block text-xs leading-relaxed">Optional. Other visitors can see your first name and travel vibe so friends can recognize you. Your email and WhatsApp stay private.</span>
+                  </span>
+                </label>
               </div>
             )}
 

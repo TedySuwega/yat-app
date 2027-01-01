@@ -33,6 +33,11 @@ const sampleCrew = [
   },
 ];
 
+interface PublicTripmate {
+  firstName: string;
+  vibe: string | null;
+}
+
 interface DestinationPageProps {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ tripId?: string | string[] }>;
@@ -52,6 +57,7 @@ export default function DestinationDetailPage({ params, searchParams }: Destinat
   const [checkedItems, setCheckedItems] = useState<{ [key: string]: boolean }>({});
   const [openDay, setOpenDay] = useState<number | null>(1);
   const [selectedTripId, setSelectedTripId] = useState<string>("");
+  const [tripmates, setTripmates] = useState<PublicTripmate[]>([]);
 
   useEffect(() => {
     const chooseTrip = (destination: Destination | null) => {
@@ -81,6 +87,22 @@ export default function DestinationDetailPage({ params, searchParams }: Destinat
       })
       .finally(() => setLoading(false));
   }, [resolvedParams.id, requestedTripId]);
+
+  useEffect(() => {
+    if (!selectedTripId) return;
+
+    let active = true;
+    fetch(`/api/trips/${selectedTripId}/roster`)
+      .then((response) => response.ok ? response.json() : [])
+      .then((data) => {
+        if (active) setTripmates(Array.isArray(data) ? data : []);
+      })
+      .catch(() => {
+        if (active) setTripmates([]);
+      });
+
+    return () => { active = false; };
+  }, [selectedTripId]);
 
   if (loading) {
     return (
@@ -247,6 +269,30 @@ export default function DestinationDetailPage({ params, searchParams }: Destinat
                 </article>
               ))}
             </div>
+          </section>
+
+          <section className="rounded-3xl border border-amber-100 bg-white p-6 shadow-sm sm:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-brand-teal">Opt-in traveler list</span>
+                <h2 className="mt-1 font-display text-xl font-extrabold text-brand-dark">Your tripmates</h2>
+              </div>
+              <span className="rounded-full bg-brand-teal/10 px-3 py-1.5 text-[11px] font-bold text-brand-teal">{tripmates.length} shared</span>
+            </div>
+            <p className="mt-2 text-sm leading-relaxed text-gray-600">Only travelers who chose to share their first name appear here. Contact details are never shown.</p>
+            {tripmates.length ? (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {tripmates.map((traveler, index) => (
+                  <div key={`${traveler.firstName}-${index}`} className="flex items-center gap-2 rounded-full border border-gray-100 bg-gray-50 px-3 py-2">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-teal/10 text-xs font-bold text-brand-teal">{traveler.firstName.slice(0, 1).toUpperCase()}</span>
+                    <span className="text-sm font-bold text-brand-dark">{traveler.firstName}</span>
+                    {traveler.vibe && <span className="text-xs text-gray-500">· {traveler.vibe}</span>}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-4 rounded-2xl bg-gray-50 px-4 py-3 text-sm text-gray-500">No travelers have opted to share their name for this departure yet.</p>
+            )}
           </section>
 
           <section className="overflow-hidden rounded-3xl border border-amber-100 bg-white shadow-sm">

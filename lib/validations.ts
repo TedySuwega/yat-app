@@ -40,6 +40,7 @@ export const CreateBookingSchema = z.object({
     .min(1, "Must book at least 1 seat")
     .max(10, "Cannot book more than 10 seats at once"),
   vibe: z.enum(VIBE_OPTIONS, { message: "Invalid vibe selection" }).optional(),
+  showInRoster: z.boolean().optional().default(false),
   totalPrice: z
     .number({ error: "Total price must be a number" })
     .positive("Total price must be greater than zero"),

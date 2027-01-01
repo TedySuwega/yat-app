@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS bookings (
   whatsapp TEXT NOT NULL,
   seats INTEGER NOT NULL DEFAULT 1,
   vibe TEXT,
+  show_in_roster INTEGER NOT NULL DEFAULT 0,
   total_price REAL NOT NULL,
   status TEXT DEFAULT 'confirmed',
   payment_ref TEXT,

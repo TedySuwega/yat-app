@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { tripId, fullName, email, whatsapp, seats, vibe, totalPrice, destinationId } =
+  const { tripId, fullName, email, whatsapp, seats, vibe, totalPrice, destinationId, showInRoster } =
     parsed.data;
 
   const destCode = destinationId.toUpperCase().slice(0, 4);
@@ -85,8 +85,8 @@ export async function POST(req: NextRequest) {
 
     const createBooking = db.transaction(() => {
       db.prepare(`
-        INSERT INTO bookings (id, destination_id, trip_id, full_name, email, whatsapp, seats, vibe, total_price)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO bookings (id, destination_id, trip_id, full_name, email, whatsapp, seats, vibe, show_in_roster, total_price)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
         bookingId,
         destinationId,
@@ -96,6 +96,7 @@ export async function POST(req: NextRequest) {
         whatsapp,
         seats,
         vibe ?? null,
+        showInRoster ? 1 : 0,
         totalPrice
       );
 
