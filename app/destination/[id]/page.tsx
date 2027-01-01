@@ -15,6 +15,10 @@ import {
   Info,
   MapPin,
   Users,
+  CircleCheck,
+  CircleX,
+  CircleHelp,
+  ArrowRight,
 } from "lucide-react";
 import { destinations as fallbackDestinations, type Destination } from "../../data/destinations";
 
@@ -32,6 +36,29 @@ const sampleCrew = [
     description: "Supports local activities, coordinates the day, and helps travelers on the ground.",
   },
 ];
+
+const sampleIncluded = [
+  "Trip leader and on-trip crew support",
+  "Accommodation for the listed trip dates",
+  "Local transport between planned group stops",
+  "Activities or event tickets named in the final trip plan",
+];
+
+const sampleNotIncluded = [
+  "Flights or transport to the group meeting point",
+  "Meals and drinks unless a meal is listed in the final plan",
+  "Personal shopping, upgrades, and optional activities",
+  "Travel insurance and personal visa costs",
+];
+
+const sampleGalleryPhotos: Record<string, { src: string; alt: string; credit?: string; href?: string }> = {
+  "bali-chill": { src: "https://images.unsplash.com/photo-1682406187130-84561b4e0e78?auto=format&fit=crop&w=1400&q=80", alt: "Green rice terraces in Ubud, Bali", credit: "Anna Garden / Unsplash", href: "https://unsplash.com/photos/green-hill-slope-with-palm-trees-A550YvIuSfs" },
+  "yogyakarta-culture": { src: "https://images.unsplash.com/photo-1661655549467-708801f3eed3?auto=format&fit=crop&w=1400&q=80", alt: "Busy street scene in Yogyakarta", credit: "Unsplash", href: "https://unsplash.com/photos/a-busy-street-with-people-and-bikes-Hi4oW9l1PQI" },
+  "labuan-bajo": { src: "https://images.unsplash.com/photo-1747930016274-881667e26d65?auto=format&fit=crop&w=1400&q=80", alt: "Turquoise water and green islands in Komodo", credit: "Fajar Al Hadi / Unsplash", href: "https://unsplash.com/photos/beautiful-tropical-island-scene-with-clear-blue-water-8d_IfsG98b4" },
+  "bromo-sunrise": { src: "https://images.unsplash.com/photo-1684261968999-9cce1b05738f?auto=format&fit=crop&w=1400&q=80", alt: "Mount Bromo at sunrise", credit: "Filipe Freitas / Unsplash", href: "https://unsplash.com/photos/a-large-mountain-with-a-very-tall-peak-in-the-background-iq3SKGPJY1A" },
+  "motogp-sepang": { src: "/images/destinations/sports/motogp-mandalika.jpg", alt: "MotoGP race weekend sample image", credit: "YoloTrips local demo image" },
+  "motogp-mandalika": { src: "/images/destinations/sports/motogp-sepang.jpg", alt: "MotoGP race weekend sample image", credit: "YoloTrips local demo image" },
+};
 
 interface PublicTripmate {
   firstName: string;
@@ -201,6 +228,27 @@ export default function DestinationDetailPage({ params, searchParams }: Destinat
             </div>
           </div>
         </div>
+      </section>
+
+      <section aria-label="Sample destination photos" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="flex min-h-44 flex-col justify-center rounded-3xl border border-amber-100 bg-white p-5 shadow-sm sm:col-span-2 sm:min-h-60 sm:p-7">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-brand-teal">Sample photo gallery</span>
+          <h2 className="mt-1 font-display text-lg font-extrabold text-brand-dark">A little more of the destination</h2>
+          <p className="mt-2 max-w-lg text-xs leading-relaxed text-gray-600">The large cover above and this extra image are visual examples for the POC. A real trip page should use photos from its own route, crew, accommodation, and activities.</p>
+        </div>
+        {sampleGalleryPhotos[dest.id] ? (
+          <div className="relative h-52 overflow-hidden rounded-3xl border border-amber-100 shadow-sm sm:h-60">
+            <Image src={sampleGalleryPhotos[dest.id].src} alt={sampleGalleryPhotos[dest.id].alt} fill sizes="(max-width: 640px) 100vw, 34vw" className="object-cover" />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-dark/80 to-transparent p-3 pt-10 text-white">
+              <span className="block text-[10px] font-semibold">Sample destination photo</span>
+              <a href={sampleGalleryPhotos[dest.id].href} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[10px] underline decoration-white/60 underline-offset-2">Photo: {sampleGalleryPhotos[dest.id].credit}</a>
+            </div>
+          </div>
+        ) : (
+          <div className="flex h-52 flex-col justify-end rounded-3xl border border-dashed border-amber-200 bg-brand-sand p-5 sm:h-60">
+            <span className="text-3xl">📷</span><p className="mt-3 text-sm font-bold text-brand-dark">More trip photos coming</p><p className="mt-1 text-xs leading-relaxed text-gray-500">Add photos from this exact departure before publishing a real trip.</p>
+          </div>
+        )}
       </section>
 
       <section className="grid grid-cols-1 gap-3 rounded-3xl border border-amber-100 bg-white p-4 shadow-sm sm:grid-cols-3 sm:p-5">
@@ -382,16 +430,22 @@ export default function DestinationDetailPage({ params, searchParams }: Destinat
 
           <section className="rounded-3xl border border-amber-100 bg-white p-6 shadow-sm sm:p-8">
             <span className="text-[10px] font-bold uppercase tracking-wider text-brand-orange">Price clarity</span>
-            <h2 className="mt-1 font-display text-xl font-extrabold text-brand-dark">What is included?</h2>
-            <p className="mt-2 text-sm leading-relaxed text-gray-600">This preview does not have a confirmed cost breakdown yet. Before a real reservation, the crew should list what the price covers and what travelers pay separately.</p>
+            <h2 className="mt-1 font-display text-xl font-extrabold text-brand-dark">What’s included, and what isn’t</h2>
+            <p className="mt-2 text-sm leading-relaxed text-gray-600">These are example categories for the POC. The trip crew must confirm the exact inclusions, exclusions, and final price before taking a real booking.</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl bg-brand-teal/5 p-4"><span className="text-xs font-bold text-brand-dark">Crew needs to confirm</span><p className="mt-1 text-xs leading-relaxed text-gray-600">Event tickets, local transport, accommodation, planned activities, and crew support.</p></div>
-              <div className="rounded-2xl bg-brand-orange/5 p-4"><span className="text-xs font-bold text-brand-dark">Often paid separately</span><p className="mt-1 text-xs leading-relaxed text-gray-600">Meals, personal spending, travel to the meetup, optional activities, and any local fees.</p></div>
+              <div className="rounded-2xl border border-brand-teal/15 bg-brand-teal/5 p-4">
+                <h3 className="flex items-center gap-2 text-sm font-bold text-brand-dark"><CircleCheck className="h-4 w-4 text-brand-teal" /> Example inclusions</h3>
+                <ul className="mt-3 space-y-2">{sampleIncluded.map((item) => <li key={item} className="flex gap-2 text-xs leading-relaxed text-gray-600"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-teal" />{item}</li>)}</ul>
+              </div>
+              <div className="rounded-2xl border border-brand-orange/15 bg-brand-orange/5 p-4">
+                <h3 className="flex items-center gap-2 text-sm font-bold text-brand-dark"><CircleX className="h-4 w-4 text-brand-orange" /> Example exclusions</h3>
+                <ul className="mt-3 space-y-2">{sampleNotIncluded.map((item) => <li key={item} className="flex gap-2 text-xs leading-relaxed text-gray-600"><ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-orange" />{item}</li>)}</ul>
+              </div>
             </div>
           </section>
 
           <section className="rounded-3xl border border-amber-100 bg-white p-6 shadow-sm sm:p-8">
-            <h2 className="font-display text-xl font-extrabold text-brand-dark">Before you reserve</h2>
+            <div className="flex items-start justify-between gap-4"><div><span className="text-[10px] font-bold uppercase tracking-wider text-brand-teal">Common questions</span><h2 className="mt-1 font-display text-xl font-extrabold text-brand-dark">Before you reserve</h2></div><CircleHelp className="h-5 w-5 shrink-0 text-brand-orange" /></div>
             <div className="mt-4 divide-y divide-gray-100">
               <details className="group py-3" open>
                 <summary className="cursor-pointer list-none font-sans text-sm font-bold text-brand-dark">When is the trip confirmed?</summary>
@@ -404,6 +458,18 @@ export default function DestinationDetailPage({ params, searchParams }: Destinat
               <details className="group py-3">
                 <summary className="cursor-pointer list-none font-sans text-sm font-bold text-brand-dark">Can I join on my own?</summary>
                 <p className="mt-2 text-sm leading-relaxed text-gray-600">Yes. A traveler can register for one place and meet the rest of the small group on the trip.</p>
+              </details>
+              <details className="group py-3">
+                <summary className="cursor-pointer list-none font-sans text-sm font-bold text-brand-dark">What does the sample price cover?</summary>
+                <p className="mt-2 text-sm leading-relaxed text-gray-600">The price shown is illustrative. Check the inclusions and exclusions above; the crew must publish a confirmed breakdown before accepting payment.</p>
+              </details>
+              <details className="group py-3">
+                <summary className="cursor-pointer list-none font-sans text-sm font-bold text-brand-dark">What happens after I send my details?</summary>
+                <p className="mt-2 text-sm leading-relaxed text-gray-600">Your details are a registration request in this POC. The crew should contact you with the group status and confirmed trip information before you make travel arrangements.</p>
+              </details>
+              <details className="group py-3">
+                <summary className="cursor-pointer list-none font-sans text-sm font-bold text-brand-dark">Can I see who else is going?</summary>
+                <p className="mt-2 text-sm leading-relaxed text-gray-600">Only first names and optional travel vibes are shown, and only when a traveler opts in. Contact details remain private.</p>
               </details>
             </div>
           </section>

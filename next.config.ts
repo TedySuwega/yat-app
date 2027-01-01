@@ -8,6 +8,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  distDir: process.env.YOLOTRIPS_NEXT_DIST_DIR || ".next",
   serverExternalPackages: ["better-sqlite3"],
   images: {
     remotePatterns: [

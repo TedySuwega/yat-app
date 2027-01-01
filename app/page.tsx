@@ -3,8 +3,14 @@
 import React, { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Search, Compass, MapPin, Star, Calendar, Users, ArrowRight } from "lucide-react";
+import { Search, Compass, MapPin, Star, Calendar, Users, ArrowRight, Quote } from "lucide-react";
 import { destinations as fallbackDestinations, type Destination, type OpenTrip } from "./data/destinations";
+
+const sampleTestimonials = [
+  { name: "Nadia", detail: "Joined solo · sample traveler", quote: "The small group made it easy to get to know everyone. We had a plan, but there was room to slow down together." },
+  { name: "Rafi", detail: "MotoGP weekend · sample traveler", quote: "I liked knowing who the crew was before booking. The shared event gave the group an easy way to connect." },
+  { name: "Mira", detail: "First group trip · sample traveler", quote: "I joined without knowing anyone. Having the trip leader there made the first day feel less awkward." },
+];
 
 export default function HomePage() {
   const [destinations, setDestinations] = useState<Destination[]>([]);
@@ -364,6 +370,42 @@ export default function HomePage() {
             })}
           </div>
         )}
+      </section>
+
+      <section className="flex flex-col gap-6" aria-labelledby="join-process-heading">
+        <div>
+          <span className="text-brand-teal font-sans font-bold text-xs uppercase tracking-wider">From interest to departure</span>
+          <h2 id="join-process-heading" className="font-display font-extrabold text-2xl sm:text-3xl text-brand-dark">How to join a trip</h2>
+          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-gray-500">A simple outline of the YoloTrips small-group process. The crew confirms each departure and shares final terms before payment.</p>
+        </div>
+        <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            ["Choose a departure", "Pick dates that work for you and check the group size."],
+            ["Send traveler details", "Share the information the crew needs to follow up about your request."],
+            ["Wait for crew confirmation", "The crew checks whether the group reaches its 8-traveler minimum and confirms trip details."],
+            ["Review the final plan", "Read confirmed costs, inclusions, itinerary, and payment or cancellation terms before committing."],
+          ].map(([title, description], index) => (
+            <li key={title} className="flex gap-3 rounded-2xl border border-brand-teal/15 bg-brand-teal/5 p-4">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-teal text-xs font-extrabold text-white">{index + 1}</span>
+              <div><h3 className="text-sm font-bold text-brand-dark">{title}</h3><p className="mt-1 text-xs leading-relaxed text-gray-600">{description}</p></div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="rounded-3xl border border-amber-100 bg-white p-6 shadow-sm sm:p-8" aria-labelledby="group-stories-heading">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div><span className="text-[10px] font-bold uppercase tracking-wider text-brand-orange">Community stories</span><h2 id="group-stories-heading" className="mt-1 font-display text-xl font-extrabold text-brand-dark">A feel for the group</h2></div>
+          <span className="rounded-full bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-700">Sample testimonials · demo</span>
+        </div>
+        <p className="mt-2 text-sm leading-relaxed text-gray-600">Example feedback cards to show how real post-trip stories could appear. These are fictional placeholders, not reviews from actual YoloTrips travelers.</p>
+        <div className="mt-5 grid gap-3 md:grid-cols-3">
+          {sampleTestimonials.map((testimonial) => <article key={testimonial.name} className="rounded-2xl border border-gray-100 bg-gray-50/70 p-4">
+            <Quote className="h-5 w-5 text-brand-orange" />
+            <p className="mt-3 text-sm leading-relaxed text-gray-700">“{testimonial.quote}”</p>
+            <div className="mt-4 border-t border-gray-200 pt-3"><p className="text-sm font-bold text-brand-dark">{testimonial.name}</p><p className="mt-0.5 text-[11px] text-gray-500">{testimonial.detail}</p></div>
+          </article>)}
+        </div>
       </section>
     </div>
   );
